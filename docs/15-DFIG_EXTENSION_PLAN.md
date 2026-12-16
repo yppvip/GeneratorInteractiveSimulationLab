@@ -1,0 +1,40 @@
+# 15 风电、DFIG 与 PMSG 扩展
+
+Phase 10 交付导航、模块能力描述、类型契约、装配样例及测试桩。运行中的 DFIG、PMSG、变流器与风轮算例各自等待后续立项。
+
+```mermaid
+flowchart LR
+  Wind["风速 / β"] --> Turbine["风轮与轴系"]
+  Turbine --> DFIG["DFIG 机电模型"]
+  DFIG -->|定子 AC| Bus["PCC"]
+  DFIG <-->|转子 AC| RSC["转子侧变流器"]
+  RSC <-->|DC| DC["直流母线"]
+  DC <-->|DC| GSC["网侧变流器"]
+  GSC <-->|电网 AC| Bus
+  Control["坐标变换 / 功率控制 / 电流限制"] --> RSC
+  Control --> GSC
+```
+
+## 契约
+
+| 模块 | 输入与输出 | 预留状态/验证 |
+| --- | --- | --- |
+| WindTurbine | `v,ρair,A,R,β,ω` → `λ=Rω/v, Paero=.5ρair A Cp(λ,β)v³`、转矩机械端口 | v=0 与低速使用明确有效域/有限转矩策略；额定点、Cp 上限及机械功率闭合另立 fixture |
+| DriveTrain | 机械端口、可选齿轮比 | 低速轴/高速轴、电机转矩。后续双质量，允许刚性近似 |
+| DfigMachine | 定子 AC、转子 AC、机械三个端口，机组基准和帧 | 可提供稳态或 dq 磁链，正负滑差都支持转子侧双向功率。与 Hydro 通过共同引擎注册装配 |
+| Converter | AC+DC 双向端口，电流指令、限制与运行模式 | 平均值/PWM 两种能力标识。端口带失效码、功率方向、样本时间，DC 电压约束独立 |
+| DcLink | 端口 `Vdc,Idc,Pdc`，电容储能 | `Wdc=.5 Cdc Vdc², dWdc/dt=Pr−Pgsc−Ploss`；Pr 指机器转子输出至 RSC，Pgsc 为 GSC 注入 PCC。损耗集合明示，互连交界处功率残差可测 |
+| DqTransform | abc ↔ dq0，角度、iq 符号、幅值协议显式 | 默认功率不变 Park，d 行为 cos、q 行为 −sin、零序 1/√3；ABC 瞬时值。功率 `P=vd id+vq iq+v0 i0`，平衡 Q 为 `vq id−vd iq`，角度由 PLL/参考系提供。端口转到相 RMS 时显式换算 |
+| VectorControl | `P*,Q* 或 Vdc*`、角度、实测电流及电压 → dq 电流/电压指令 | RSC 可按定子 P/Q 调节，GSC 维护 DC 电压与网侧无功。状态机管理限幅、饱和、上电，配合调步策略 |
+| PmsgMachine | 风轮、PMSG、全功率变流器、网侧端口 | 共享 DC、坐标变换、图表及事件机制，单独磁链和控制器 |
+
+软件实现优先复用公共单位、拓扑/事件/Worker、历史及场景壳。网络求解可注册新 algebraic block。对至少两个同时有功率方向的 AC 端口以及 DC 端口进行假实现契约验证，测试引擎和 Hydro 操作回归。双视图与实验记录仅订阅通道和能力描述，某实验没有的量显示对应空值和原因。P10 用 mock 数据验证转子输入或输出均可表示。
+
+## Phase 10 之后建议路线
+
+1. 标定风轮与刚性轴系，提供自洽稳态与初值求解，比较不同滑差区域的定子、转子及总功率。
+2. 增加 DFIG 平均值 RSC/GSC、直流母线及 dq 座标控制，在恒定风速和有限幅阶跃下核验双向能量账本。对照 WECC Type 3 的模块划分及适用范围。
+3. 增强 PMSG 方案和两机型对比。多率、故障和 EMT 按变更流程另立数值求解与标定任务。
+4. 评估模型组合和接口影响，保留现有 Hydro 配置、端口和导出版本的兼容路径。
+
+资料：[WECC Type 3 模型说明](https://www.wecc.org/sites/default/files/documents/program/2024/Report_on_WT3_Model_Description_PP012313.pdf)、[WECC 风电动态模型指南](https://www.wecc.org/sites/default/files/documents/meeting/2024/WECC%20Wind%20Plant%20Dynamic%20Modeling%20Guidelines.pdf)。

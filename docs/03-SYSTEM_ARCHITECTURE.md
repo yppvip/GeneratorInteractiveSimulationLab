@@ -1,0 +1,99 @@
+# 03 系统架构
+
+## 总体架构与层级
+
+```mermaid
+flowchart TB
+   Windows["Windows / 回环 HTTP"]
+   Windows --> UI["浏览器：导航、实验页、图表"]
+   UI --> Bridge["命令与只读快照桥"]
+   Bridge <--> Worker["Worker：仿真运行时"]
+   Worker --> Engine["公共引擎：时钟、事件、求解、历史"]
+   Engine --> Model["注册实验 / 机组模型 / 网络"]
+   Model --> Math["SI / pu / 复数 / 线性代数"]
+   Bridge --> Persist["实验记录 / 导出"]
+```
+
+**依赖方向**为 UI → application → sim contracts。Worker 经 application 的消息协议调用 engine。模型依赖 contracts/math，公共引擎只依赖 contracts/math；入口装配实验注册表将二者连接。历史和持久化用普通序列化数据。Hydro 与 Cage 分别拥有配置、模型、预设及适配视图。DFIG 接入独立拓扑与多端口场景，公共 UI 依靠 `capabilities` 和命名通道订阅。
+
+## 模块关系与引擎
+
+```mermaid
+flowchart LR
+   Shell["首页 / 路由 / 实验壳"] --> Lab["实验注册表"]
+   Lab --> Hydro["水轮机 / 同步机"]
+   Lab --> Cage["异步机 / 对比"]
+   Lab --> Future["风电 / DFIG 契约"]
+   Shell --> Panels["参数 / 仪表 / 波形 / 引导"]
+   Shell --> Transport["传输与读数 store"]
+   Transport --> Run["实例与操作状态机"]
+   Run --> Step["固定步及事件排序"]
+   Step --> Algebra["代数网络与输出"]
+   Step --> RHS["转子 / 水路 / 控制导数"]
+   Algebra --> RHS
+   Step --> Ring["采样、事件与快照"]
+   Ring --> Transport
+```
+
+## 接口及所有权
+
+| 契约 | 预计内容 | 责任 |
+| --- | --- | --- |
+| ModelDescriptor | id、version、capabilities、参数 schema、通道、默认 preset | 注册表具备显式版本，元数据对 UI 开放 |
+| initialize(config, topology) | profile、x0、z0、diagnostics，或 typed error | 场景初始化负责求根、平衡及范围检验 |
+| evaluate(t, x, inputs, topology) | algebraic z、derivatives、diagnostics | 纯函数，每次 RK 子阶段按一致的 x 重解网络，测试时可离开 Worker |
+| handleEvent(event, checkpoint) | topology、inputs、可声明的状态跳变、结果与诊断 | 拓扑/离散控制切换，跳变需由模型显式声明 |
+| observe(tick, x, z) | 具版本、单位和有效性的不可变通道快照 | 一次发布供 UI、历史和导出复用 |
+| Digital / electrical / mechanical port | id、domain、单位/基准、符号、方向、帧、量值 | 接线由场景定义。网络集中求解，模块通过端口交互 |
+| Command / Snapshot | runId、generation、seq、tick、schemaVersion；命令带 payload，快照带 data/quality | Worker 确认 accepted/rejected/applied。UI 不提前显示为已应用 |
+
+Worker 唯一写入仿真状态。应用 store 保存最近两份可供插值的快照以及去重的事件状态，UI 局部保留编辑草稿。模式切换、切实验和复位更新 generation，晚到消息依据 runId、generation、seq 丢弃。对比实验用两个独立上下文，有可选公共命令屏障，等双方在同一目标 tick 确认再放行。UI 与引擎用结构化克隆，小数据优先。高频数组采样分析后再用可转移缓冲区。
+
+## 时钟、事件与生命周期
+
+```mermaid
+stateDiagram-v2
+    [*] --> Loading
+    Loading --> Ready: 初始化成功
+    Loading --> Faulted: 初始化失败
+    Ready --> Running: 播放
+    Running --> Paused: 暂停或窗口隐藏
+    Paused --> Running: 用户恢复
+    Paused --> Paused: 单步
+    Ready --> Paused: 单步
+    Running --> Faulted: 越界或求解失败
+    Paused --> Faulted: 单步失败
+    Ready --> Loading: 复位
+    Paused --> Loading: 复位
+    Running --> Loading: 复位
+    Faulted --> Loading: 复位
+```
+
+1. 采用整数 tick，仿真秒 (t=k·h)，默认 h=2 ms。单调墙钟从 Worker 包装器注入，用累计时间及播放倍率决定目标 tick，允许按批最多推进 64 步，并把后续任务让回事件循环。实时落后 >250 ms 暂停并显示原因，保留状态。慢放或掉帧时仿真物理步长相同。
+2. 对 tick k 已提交的状态，按 `(targetTick, seq)` 验证并应用边界命令，条件命令在同阶段前序命令完成后对预事件解校验。当前快照上提交的命令目标为下一可接受边界，记录实际 appliedTick。暂停可在当前边界应用参数并重评代数，模拟时间不变。单步恰推进一个 h。复位恢复场景初值并清空本场景运行队列和临时环形历史。
+3. 以边界代数解、四次 RK4 RHS 及终点代数解计算候选。积分内检测连续保护与限幅，必要时对越限区间做二分并切分到事件时刻，事件定位目标 ≤10 µs；固定上限 12 次切分尝试，超限进入诊断。人工计划事件在 tick 边界应用。保护前后共享同一时间顺序并记录事件偏移，阶段测试对非光滑区间使用相同事件语义。
+4. 候选有限性、求解残差和模型约束通过后原子提交。失败保留最后已提交状态和诊断。命令独立返回拒绝原因，如输入越域或同期未通过；求解故障进入 Faulted。
+5. 快照约 20 Hz 墙钟发布，采样历史按仿真时间固定 10 Hz，关键事件插入前后样本带序号。rAF 只驱动 UI，用最近快照显示相位或短区间内插，暂停和切拓扑时停止、清空跨段插值。三个时钟分别为墙时、物理仿真时和画面时。
+
+## 配置及目录
+
+| 预计路径 | 职责 |
+| --- | --- |
+| `src/app/`、`src/ui/` | 路由、实验壳、公共可访问组件、图表 adapter |
+| `src/application/` | 路由注册、Worker bridge、快照 store |
+| `src/sim/contracts/`、`src/sim/core/`、`src/sim/math/` | 模型/端口/参数协议、时钟/求解/历史、物理数学 |
+| `src/sim/worker/` | 浏览器 Worker 入口、消息协议、生命周期调度 |
+| `src/models/hydro/`、`src/models/sync/`、`src/models/induction/` | 物理模型和就地单测 |
+| `src/models/network/`、`src/models/control/` | 负载/电网/拓扑、GOV/AVR |
+| `src/labs/`、`src/presets/`、`src/data/` | 教学场景、版本化实验预设、记录和导出 |
+| `tests/unit/`、`tests/fixtures/`、`tests/integration/`、`tests/e2e/` | 数学、静态算例、耦合、端到端 |
+| `scripts/`、`docs/` | Windows 启动/自检及项目文档 |
+
+项目配置采用 `package.json`、锁文件、`tsconfig.json`、`vite.config.ts`、`vitest.config.ts`、`playwright.config.ts`。参数 schema 类型化，场景 JSON 包含 `schemaVersion, presetId, modelVersions, units, topology, initial, inputs, events, limits`，严格校验范围与组合约束。实验入口用哈希路由支持回环静态发布。
+
+## 存储、导出与诊断
+
+- Worker 环形历史每场景最多 6000 个常规采样行及 1000 条事件，达到上限时提示历史截断，并记录首尾 tick。临时缓冲由 runId 隔离。P08 用户显式保存记录至 IndexedDB，回环固定主机及端口确保同 origin。配额/迁移失败反馈，保留内存记录供导出。
+- CSV 输出 UTF-8 及带单位列名，数值使用小数点及稳定精度，字符串列采取标准 CSV 引号与表格公式中和。JSON 包含 schema、模型、输入、单位、实际事件、采样率、质量码。可读入兼容 JSON 重放，按 schema 迁移，未知版本明确拒绝。导出只写用户选定位置。
+- 日志结构含级别、runId、tick、substep、模块、错误码、原因与参数键。发布默认简洁摘要，诊断面板可打开详细日志及最后有效状态。任何数值错误均使用显式空值及诊断避免误读；高频同一错误合并并更新计数。无运行遥测请求。
+- 模型测试可通过直接调用 evaluate 和虚拟时钟运行同一引擎。Worker 与应用测试覆盖消息取消、重复事件、reset generation 和桥接断线。参考 [Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers) 与 [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)。

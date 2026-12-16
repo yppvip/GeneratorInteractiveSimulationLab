@@ -1,0 +1,103 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f5f8fa;
+  color: #132f3c;
+  font: 16px/1.65 system-ui, "Microsoft YaHei", sans-serif;
+}
+header { background: white; border-bottom: 1px solid #dfe7eb; }
+header nav, main { width: min(1200px, 91%); margin: auto; }
+header nav, .brand, button, .primary, small, .tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header nav { height: 74px; gap: 42px; }
+a { text-decoration: none; color: inherit; }
+.brand { font: bold 24px Arial, sans-serif; letter-spacing: -.7px; }
+.brand svg { width: 36px; }
+button {
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  padding: 8px 0;
+}
+header button { margin-left: auto; }
+button svg, .cards svg {
+  width: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+header nav > a[aria-current] { border-bottom: 3px solid; padding-top: 3px; line-height: 71px; }
+[aria-current], button:hover, .back, .tabs a:hover { color: #00756e; }
+:focus-visible { outline: 3px solid #137bb3; outline-offset: 4px; }
+main { padding: 34px 0 60px; }
+.hero {
+  background: #e6f5f1 url('./dam.svg') right bottom / 57% auto no-repeat;
+  border-radius: 22px;
+  padding: 55px 4%;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1.35; margin: 10px 0 14px; }
+p { color: #506676; }
+.hero [lang] { color: #006f68; font-weight: 600; letter-spacing: .4px; }
+.primary, dialog button {
+  background: #007b72;
+  color: white;
+  width: fit-content;
+  padding: 10px 21px;
+  border-radius: 9px;
+  margin-top: 30px;
+  gap: 20px;
+}
+.primary:hover, dialog button:hover { background: #005f59; color: white; }
+span { font: 22px Arial, sans-serif; }
+.sectionTitle { margin: 34px 0 18px; font-size: 23px; }
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.cards a, .workspace, dialog {
+  background: white;
+  border: 1px solid #dee7eb;
+  border-radius: 16px;
+  padding: 22px;
+}
+.cards a { display: flex; flex-direction: column; }
+.cards a:hover { border-color: #58aea4; box-shadow: 0 6px 20px #1338470d; }
+.cards svg { width: 48px; padding: 11px; background: #def6ef; color: #047c72; border-radius: 13px; }
+.cards a:nth-child(2) svg { background: #e7efff; color: #3064bb; }
+.cards a:nth-child(3) svg { background: #f0ebff; color: #7553ba; }
+.cards a:nth-child(4) svg { background: #fff1db; color: #a85c0e; }
+.cards a:nth-child(5) svg { background: #e0f3fa; color: #117697; }
+strong { margin: 14px 0 6px; font-size: 19px; }
+.cards p { font-size: 14px; margin-bottom: 20px; }
+small { margin-top: auto; justify-content: space-between; color: #556b78; }
+small span { color: #007b72; }
+.tabs { flex-wrap: wrap; margin: 22px 0; }
+.tabs a { padding: 7px 13px; border-radius: 8px; }
+.tabs [aria-current] { background: #d8f2eb; }
+.workspace { padding: 4%; }
+.workspace h2 { font-size: 20px; margin-top: 28px; }
+dialog { max-width: min(90%, 460px); color: inherit; }
+dialog::backdrop { background: #0c273c70; }
+dialog p { margin-top: 14px; }
+@media (max-width: 1150px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .hero { background-size: 54% auto; }
+}
+@media (max-width: 950px) {
+  .hero { background-size: auto 190px; padding: 30px 5% 150px; }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  header nav { gap: 16px; font-size: 14px; }
+  .brand { font-size: 19px; gap: 6px; }
+  .brand svg { width: 28px; }
+  header button svg { display: none; }
+  .hero { background-size: 100% auto; padding-bottom: 43vw; }
+  .cards { grid-template-columns: 1fr; }
+  main { padding-top: 18px; }
+}
