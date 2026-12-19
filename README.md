@@ -2,16 +2,42 @@
 
 Generator Interactive Simulation Lab（GIS Lab）以可验证的物理模型、交互动画和实验任务讲解发电机原理。首期聚焦水轮驱动、同步发电和三相负载。
 
-当前已完成 **P01-T04 首页、导航和实验壳**。基础入口可在 Windows 启动。
+当前已完成 **P02-T01 固定 tick 时钟与生命周期**，Phase 01 基础工程已通过 Windows 本地离线验收。公共引擎具备固定步长、生命周期控制和墙钟落后保护，水轮发电机预留页提供公共控件的键盘交互演示。
 
-按 [Windows 环境方案](docs/11-ENVIRONMENT_SETUP.md) 设置 SoftEnv 缓存后，在项目根目录执行以下命令。开发服务地址以终端输出为准。
+## Windows 离线运行
+
+在已安装 Node.js 24.x 和 Chrome 或 Edge 的 Windows 机器上，使用已构建的以下目录即可运行。
+
+```text
+GIS Lab/
+  dist/
+    index.html
+    assets/
+  scripts/
+    serve-static.mjs
+  README.md
+```
+
+在包含 `dist` 与 `scripts` 的目录打开 PowerShell，执行以下命令。完整路径允许包含空格。
+
+```powershell
+node .\scripts\serve-static.mjs --host 127.0.0.1 --port 4173 --root dist
+```
+
+浏览器打开 [实验室首页](http://127.0.0.1:4173/) 或直接打开 [水轮发电机](http://127.0.0.1:4173/#/hydro)。离线运行只需要上面的本地文件及 Node，按 Ctrl+C 结束服务。
+
+服务固定监听 `127.0.0.1`。若 4173 已被占用，结束自己的占用进程后重试，或使用 `--port 4176` 等可用端口，并按终端显示的地址访问。切换端口会改变浏览器 origin，后续实验记录也会使用对应的独立存储。
+
+## 开发与验证
+
+按 [Windows 环境方案](docs/11-ENVIRONMENT_SETUP.md) 设置 SoftEnv 缓存后，在源码根目录执行以下命令。开发服务地址以终端输出为准。
 
 ```powershell
 pnpm.cmd install --frozen-lockfile
 pnpm.cmd dev
 ```
 
-运行 `pnpm.cmd build` 完成类型检查并生成 `dist/`，再运行 `pnpm.cmd preview` 在本机预览构建产物。
+运行 `pnpm.cmd build` 完成类型检查并生成 `dist/`。可按上述离线命令运行，也可使用 `pnpm.cmd preview` 预览。缓存已预热时，使用 `pnpm.cmd install --offline --frozen-lockfile` 离线安装开发依赖。
 
 ```powershell
 pnpm.cmd lint
@@ -20,7 +46,7 @@ pnpm.cmd test
 pnpm.cmd test:e2e
 ```
 
-端到端测试使用本机 Chrome 和 Edge，并自动启动独立的回环测试服务。运行详情见 [测试计划](docs/10-TEST_PLAN.md#p01-t03-工程检查与冒烟测试)。
+端到端测试使用本机 Chrome 和 Edge，先构建当前源码，再自动启动 `127.0.0.1:4174` 的独立生产测试服务，并校验单独复制的离线产物。公共时钟使用注入式虚拟墙钟做数学及生命周期单测。运行详情见 [测试计划](docs/10-TEST_PLAN.md#p02-t01-固定-tick-时钟与生命周期)。
 
 | 文档 | 内容 |
 | --- | --- |

@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+
+test('使用键盘调用公共仿真工具栏操作', async ({ page }) => {
+  await page.goto('/#/hydro');
+  const toolbar = page.getByRole('group', { name: '仿真工具栏' });
+  const play = toolbar.getByRole('button', { name: '播放' });
+  const pause = toolbar.getByRole('button', { name: '暂停' });
+  const step = toolbar.getByRole('button', { name: '单步' });
+  const reset = toolbar.getByRole('button', { name: '复位' });
+  const speed = toolbar.getByLabel('播放倍率');
+  const status = toolbar.getByRole('status');
+
+  await expect(status).toHaveText('就绪');
+  await expect(toolbar.getByText('t = 0.000 s')).toBeVisible();
+  await page.getByRole('heading', { name: '水轮发电机', level: 1 }).focus();
+  await page.keyboard.press('Tab');
+  await expect(play).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(pause).toBeFocused();
+  await expect(status).toHaveText('运行中');
+  await expect(step).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await expect(play).toBeFocused();
+  await expect(status).toHaveText('已暂停');
+  await page.keyboard.press('Tab');
+  await expect(step).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(toolbar.getByText('t = 0.002 s')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(toolbar.getByText('t = 0.004 s')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(reset).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(speed).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(speed).toHaveValue('2');
+  await page.keyboard.press('Shift+Tab');
+  await expect(reset).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(status).toHaveText('就绪');
+  await expect(speed).toHaveValue('1');
+  await expect(toolbar.getByText('t = 0.000 s')).toBeVisible();
+  await expect(reset).toBeFocused();
+});
+
+test('参数键盘编辑、校验、取消、提交及复位', async ({ page }) => {
+  await page.goto('/#/hydro');
+  const head = page.getByRole('spinbutton', { name: '净水头' });
+  const gate = page.getByRole('spinbutton', { name: '导叶目标' });
+  const metrics = page.getByRole('region', { name: '读数', exact: true });
+  const headMetric = metrics.getByText('净水头（示例给定）').locator('..');
+  const flowMetric = metrics.getByText('流量', { exact: true }).locator('..');
+  const reset = page.getByRole('button', { name: '复位' });
+  await expect(head).toHaveValue('45');
+  await expect(head).toHaveAccessibleDescription('范围 0～80 m');
+  await expect(headMetric).toContainText('45.000');
+  await expect(flowMetric).toContainText('—');
+  await expect(flowMetric).toContainText('m³/s');
+  await expect(flowMetric).toContainText('待水力模型接入');
+  await head.focus();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('90');
+  await page.keyboard.press('Enter');
+  await expect(head).toHaveAttribute('aria-invalid', 'true');
+  await expect(head).toHaveAccessibleDescription('范围 0～80 m 允许范围为 0～80 m。');
+  await expect(headMetric).toContainText('45.000');
+  await page.keyboard.press('Escape');
+  await expect(head).toHaveValue('45');
+  await expect(head).not.toHaveAttribute('aria-invalid', 'true');
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Backspace');
+  await expect(head).toHaveAccessibleDescription('范围 0～80 m 请输入有限数值。');
+  await page.keyboard.press('Enter');
+  await expect(headMetric).toContainText('45.000');
+  await page.keyboard.type('45.125');
+  await page.keyboard.press('Enter');
+  await expect(headMetric).toContainText('45.125');
+  await expect(head).not.toHaveAttribute('aria-invalid', 'true');
+  await page.keyboard.press('Tab');
+  await expect(gate).toBeFocused();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('0.85');
+  await page.keyboard.press('Tab');
+  await expect(gate).toHaveValue('0.85');
+  await gate.fill('2');
+  await page.keyboard.press('Escape');
+  await expect(gate).toHaveValue('0.85');
+
+  await head.fill('-1');
+  await expect(head).toHaveAttribute('aria-invalid', 'true');
+  await reset.click();
+  await expect(head).toHaveValue('45');
+  await expect(gate).toHaveValue('0.7');
+  await expect(head).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(headMetric).toContainText('45.000');
+  await expect(reset).toBeFocused();
+});
+
+test('公共控件在桌面、平板和窄屏均可访问', async ({ page }) => {
+  for (const width of [1280, 768, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#/hydro');
+    const play = page.getByRole('button', { name: '播放' });
+    const head = page.getByRole('spinbutton', { name: '净水头' });
+    await expect(play).toBeVisible();
+    await expect(head).toBeVisible();
+    await expect(page.getByRole('region', { name: '读数', exact: true })).toBeVisible();
+    await head.focus();
+    expect(await head.evaluate(input => getComputedStyle(input).outlineStyle)).toBe('solid');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});

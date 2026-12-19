@@ -1,6 +1,6 @@
 # 10 测试与验收
 
-所有条目均为后续执行计划。Phase 00 对照公式独立复算代数基准的数据及单位。测试代码和应用性能验收随各自任务实现。
+各项验收按任务阶段实施，已执行结果见对应任务记录。Phase 00 对照公式独立复算代数基准的数据及单位。测试代码和应用性能验收随各自任务实现。
 
 ## P01-T03 工程检查与冒烟测试
 
@@ -14,7 +14,71 @@
 | `pnpm.cmd test:e2e` | Playwright 1.66.0 的 Chrome 159.0.8154.58 和 Edge 159.0.4402.55 两个用例通过，校验 HTTP 200、页面标题、页面语言、可见主标题及页面异常 |
 | `pnpm.cmd build` | TypeScript 与 Vite 生产构建成功 |
 
-E2E 只发现 `tests/e2e` 中的用例，Vitest 只发现 `tests/unit` 中的用例。Playwright 自行启动和关闭 `127.0.0.1:4174` 的 Vite 服务，要求端口可用。可以用 `pnpm.cmd test:e2e --project=chrome` 或 `--project=msedge` 单独执行。方案参考 [Vitest 配置](https://vitest.dev/config/) 和 [Playwright Web Server](https://playwright.dev/docs/test-webserver)。
+E2E 只发现 `tests/e2e` 中的用例，Vitest 只发现 `tests/unit` 中的用例。P01-T03 使用 `127.0.0.1:4174` 的 Vite 服务，从 P01-T06 起由新的 Node 回环静态服务承载同一地址的生产构建测试，要求端口可用。可以用 `pnpm.cmd test:e2e --project=chrome` 或 `--project=msedge` 单独执行。方案参考 [Vitest 配置](https://vitest.dev/config/) 和 [Playwright Web Server](https://playwright.dev/docs/test-webserver)。
+
+## P01-T05 公共控件测试
+
+2026-12-19 按 SoftEnv 环境方案复用项目锁和现有 Node 24.16.0、pnpm 12.15.0。TC-UI01 的控件部分在水轮发电机预留页核验。
+
+| 命令 | 通过结果 |
+| --- | --- |
+| `pnpm.cmd lint` | ESLint 通过，警告数为 0 |
+| `pnpm.cmd typecheck` | TypeScript 严格类型检查通过 |
+| `pnpm.cmd test` | 24 项通过，其中新增 23 项，覆盖字段合法性与边界、整数/负值、标签及范围、仪表零值/负值/空值/非有限值和五种运行状态的工具栏 |
+| `pnpm.cmd test:e2e` | 12 项通过，每个浏览器 6 项。其中 6 项新增用例覆盖键盘播放/暂停/单步/复位/倍率、合法提交、失焦提交、越界/空值拒绝、取消编辑、复位及 1280/768/375 px 宽度下的焦点与溢出检查 |
+| `pnpm.cmd build` | TypeScript 与 Vite 生产构建通过 |
+
+默认命令沙盒中的浏览器测试启动超时，沿用 P01-T03 的经批准命令环境后双浏览器通过。演示单步采用字典默认 2 ms，核对时间标签从 0.000 s 到 0.002 s、0.004 s 并复位为 0.000 s。模型计算、真实运行时钟、快照同步及 TC-UI02 的物理联动项目在 P02 和后续模型阶段验收。
+
+## P01-T06 回环服务与基础离线验收
+
+2026-12-19，Windows x64，Node 24.16.0、pnpm 12.15.0、Playwright 1.66.0，Chrome 159.0.8154.58、Edge 159.0.4402.55。执行环境沿用 SoftEnv 路径。
+
+| 验收项 | 结果 |
+| --- | --- |
+| `pnpm.cmd lint`、`pnpm.cmd typecheck` | 通过，警告数 0 |
+| `pnpm.cmd test` | Vitest 24/24 通过 |
+| `pnpm.cmd build` | 生产构建通过，生成 `dist/index.html` 与 2 个本地资源 |
+| `pnpm.cmd test:e2e` | 20/20 通过（Chrome 与 Edge 各 10 项）。12 项已有导航和公共控件用例均在生产产物上通过，新增 8 项本地构建用例 |
+| TC-OFF 基础入口 | 每个浏览器使用新的隔离上下文，在 SoftEnv 含空格及中文的独立目录运行复制的 `dist/` 和 Node 服务，资源请求只允许访问该服务的 origin，阻断非本机服务请求并记录尝试。深链接冷启动、5 个实验室入口及刷新、参数提交、播放/暂停、单步和复位均通过，实际外部请求尝试为 0 |
+| TC-REL 基础场景 | 在 SoftEnv 含空格的干净源码目录执行 `pnpm.cmd install --offline --frozen-lockfile`，复用 148 个缓存包，下载 0 个；`pnpm.cmd build` 通过，锁文件及全部 3 个静态产物 SHA-256 一致 |
+| 静态服务与端口 | Windows `netstat.exe -ano` 确认对应服务进程在指定端口只监听 127.0.0.1。检验 GET/HEAD、正确 MIME、404、路径穿越、编码路径、Windows 特殊名称、junction 越界、错误 Host、非法方法、无效端口、端口冲突及缺失构建入口/资源 |
+| 默认交付命令 | `node scripts/serve-static.mjs --host 127.0.0.1 --port 4173 --root dist` 实测启动，首页 HTTP 200，验证后停止服务 |
+
+离线验收在浏览器层阻断非服务 origin 的请求，保留本机回环连接，系统网卡保持原配置。完整物理模型、实验导出、最终离线发行包和系统级断网验收仍属于 P05/P11 的后续范围。默认命令沙盒读取项目依赖硬链接返回 EPERM，沿用经批准的命令环境后所有检查通过。
+
+本次冻结锁文件 SHA-256 为 `9B379BD6717E11FD63179E3BFA6AAFF7D19B91C177D29AFDB20DF694A6509455`。
+
+| 产物 | SHA-256 |
+| --- | --- |
+| `index.html` | `AB2D0291E96BEB95FCA1632A77CB72C5A3D012B399233B35657B8D237AE5F156` |
+| `assets/index-Bi8YHJrY.js` | `02A6116AA008B616259A50201F5221EE30635DFDCE3C2003A92E5F28D0628A60` |
+| `assets/index-DI57ae-b.css` | `EBFC41B6F032BDF6A08F8D34E5DA5A89E040A9580B9A9256B6D917208AA3DAC4` |
+
+## P02-T01 固定 tick 时钟与生命周期
+
+2026-12-19，沿用 Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7 和 SoftEnv 路径。使用人工单调墙钟验证 TC-E02 的时钟部分，核心代码在 Node 中执行。
+
+| 数学核验 | 结果 |
+| --- | --- |
+| `h=2 ms`，倍率 0.25、0.5、1、2 | 各推进 1000 tick，模拟时间均为 2.000 s，对应墙时 8、4、2、1 s，回调步长始终为 0.002 s |
+| `h=1 ms` 半步长档 | 2000 tick = 2.000 s，与默认档同一模拟时间 |
+| 不规则节拍与倍率切换 | 用 1/16 ms 的整数参考量独立累计 1500 段，目标模拟时间 596920/16 = 37307.5 ms，整步数 18653，读数 37.306 s。逐段匹配参考整数步数 |
+| 长时无累计时间漂移 | 60 s 墙时的 1× 虚拟运行，按 9.9 ms 与 0.1 ms 间隔采样，得到 30000 tick、模拟时间 60.000 s |
+| 批次与余量 | ×2 下 250 ms 墙时对应 250 tick，连续分批为 64、64、64、58 步，墙时不再增加时可排空预算 |
+| 实时落后 | ×0.25、×1、×2 下 250.001 ms 均在推进之前暂停。累计上批 72 ms 欠账加后续 179 ms 时，墙钟落后为 251 ms，保持最后提交 tick |
+
+生命周期核验覆盖加载、就绪、运行、暂停、故障和复位，暂停 2 s 墙钟期间模拟时间不变，单步精确增加一 tick，隐藏事件立即暂停，可见后需显式播放。检查非法输入和不允许的状态转换、无效/回退墙钟、跨倍率余量、步进异常和批内失败后的最后成功提交，以及重入命令拒绝和多实例隔离。
+
+| 命令 | 结果 |
+| --- | --- |
+| `pnpm.cmd lint` | 通过，警告数为 0 |
+| `pnpm.cmd typecheck` | 严格类型检查通过 |
+| `pnpm.cmd test` | 65/65 通过，新增 41 项时钟及生命周期用例 |
+| `pnpm.cmd build` | 生产构建通过 |
+| `pnpm.cmd test:e2e` | 20/20 既有 Chrome/Edge 用例回归通过 |
+
+TC-E02 的事件顺序、重放及过期 generation 处理分别由 P02-T04～P02-T06 接续验收。P02-T01 的隐藏状态以注入的可见性事件核验，真实浏览器事件和 Worker 调度在 P02-T06 接入。命令沙盒读取项目已装依赖硬链接返回 EPERM，沿用经批准的环境后各项验证通过。
 
 ## 误差、基准与自动化
 

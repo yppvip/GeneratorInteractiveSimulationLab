@@ -1,4 +1,5 @@
 import { labs, type Lab } from '../app/routes';
+import { ControlsPreview } from './ControlsPreview';
 
 export function LabLayout({ lab }: { lab: Lab }) {
   return (
@@ -17,6 +18,7 @@ export function LabLayout({ lab }: { lab: Lab }) {
         <p>{lab.goal}</p>
         <h2>学习主题</h2>
         <ul>{lab.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
+        {lab.id === 'hydro' && <ControlsPreview />}
       </section>
     </>
   );

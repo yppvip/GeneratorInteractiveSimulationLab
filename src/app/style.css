@@ -81,6 +81,83 @@ small span { color: #007b72; }
 .tabs [aria-current] { background: #d8f2eb; }
 .workspace { padding: 4%; }
 .workspace h2 { font-size: 20px; margin-top: 28px; }
+.controls-preview { border-top: 1px solid #dee7eb; margin-top: 28px; }
+.controls-preview > p { font-size: 14px; margin-top: 8px; }
+.simulation-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  margin: 20px 0 16px;
+  border: 1px solid #dee7eb;
+  border-radius: 12px;
+  background: #f5f8fa;
+}
+.simulation-toolbar button,
+.simulation-toolbar select {
+  font: inherit;
+  border: 1px solid #c6d4dc;
+  border-radius: 8px;
+  padding: 7px 15px;
+  background: white;
+  color: inherit;
+}
+.simulation-toolbar button:hover { border-color: #00756e; color: #00756e; }
+.simulation-toolbar .toolbar-play { background: #007b72; border-color: #007b72; color: white; }
+.simulation-toolbar .toolbar-play:hover { background: #005f59; color: white; }
+.simulation-toolbar button:disabled,
+.simulation-toolbar select:disabled,
+.parameter-field input:disabled {
+  color: #697e88;
+  background: #e6edf0;
+  border-color: #d1dce1;
+  cursor: not-allowed;
+}
+.playback-speed,
+.toolbar-readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.playback-speed { font-size: 14px; }
+.toolbar-readout { margin-left: auto; }
+.toolbar-readout span { font: 14px/1.65 system-ui, "Microsoft YaHei", sans-serif; }
+.toolbar-readout .toolbar-status { color: #006f68; font-weight: 600; }
+.toolbar-readout .toolbar-time { font-variant-numeric: tabular-nums; color: #506676; }
+.preview-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.control-panel { border: 1px solid #dee7eb; border-radius: 12px; padding: 18px; }
+.control-panel h3 { font-size: 16px; margin: 0 0 14px; }
+.parameter-field + .parameter-field { margin-top: 16px; }
+.parameter-field label { display: block; font-weight: 600; margin-bottom: 6px; }
+.parameter-input { display: flex; align-items: center; gap: 12px; }
+.parameter-field input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #c6d4dc;
+  border-radius: 8px;
+  color: inherit;
+  background: white;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 10px;
+}
+.parameter-field input[aria-invalid="true"] { border-color: #a02b3b; }
+.control-unit { font: 14px/1.65 system-ui, "Microsoft YaHei", sans-serif; color: #506676; white-space: nowrap; }
+.control-hint, .control-error { font-size: 13px; margin: 5px 0 0; }
+.control-error { color: #a02b3b; }
+.control-error:empty { margin: 0; }
+.metric { margin: 0; padding: 10px 0; }
+.metric + .metric { border-top: 1px solid #dee7eb; }
+.metric dt { font-size: 14px; color: #506676; }
+.metric dd { margin-left: 0; }
+.metric-value {
+  font: 600 26px/1.65 system-ui, "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin-right: 10px;
+  overflow-wrap: anywhere;
+}
 dialog { max-width: min(90%, 460px); color: inherit; }
 dialog::backdrop { background: #0c273c70; }
 dialog p { margin-top: 14px; }
@@ -91,6 +168,10 @@ dialog p { margin-top: 14px; }
 @media (max-width: 950px) {
   .hero { background-size: auto 190px; padding: 30px 5% 150px; }
   .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .preview-panels { grid-template-columns: 1fr; }
+  .toolbar-readout { margin-left: 0; }
 }
 @media (max-width: 600px) {
   header nav { gap: 16px; font-size: 14px; }

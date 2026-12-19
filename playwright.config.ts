@@ -15,7 +15,7 @@ export default defineConfig({
     { name: 'msedge', use: { channel: 'msedge' } },
   ],
   webServer: {
-    command: `pnpm run dev --port ${port} --strictPort`,
+    command: `pnpm run build && node scripts/serve-static.mjs --host 127.0.0.1 --port ${port} --root dist`,
     url: baseURL,
     reuseExistingServer: false,
   },

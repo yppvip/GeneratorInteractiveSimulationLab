@@ -140,7 +140,7 @@ $env:Path = "$gisPnpmBin;$env:Path"
 pnpm.cmd --version
 ```
 
-对已有锁文件使用冻结安装。Playwright 默认通过本机 Chrome 和 Edge 运行回环冒烟测试。静态服务入口由 P01-T06 交付。
+对已有锁文件使用冻结安装。Playwright 默认通过本机 Chrome 和 Edge 运行生产构建的回环测试。P01-T06 已交付独立的 Node 静态服务入口。
 
 ```powershell
 pnpm.cmd install --frozen-lockfile
@@ -151,9 +151,17 @@ pnpm.cmd test:e2e
 pnpm.cmd build
 # 在需要独立 Chromium 时运行
 # pnpm.cmd exec playwright install chromium
-# P01-T06 完成后使用
 node ./scripts/serve-static.mjs --host 127.0.0.1 --port 4173 --root dist
 ```
 
 浏览器打开 `http://127.0.0.1:4173/`。离线运行依靠预构建产物、自带本地资源和回环静态服务。离线开发安装另需预热同平台的内容 store，使用 `pnpm.cmd install --offline --frozen-lockfile` 验证。首次联网装包会写 SoftEnv、工作区依赖目录和锁文件。关闭 PowerShell 会话后进程级配置自然失效。参考 [pnpm install](https://pnpm.io/13.x/cli/install)。
+
+## P01-T06 本机独立发布
+
+在 Windows 上保留完整 `dist/`、`scripts/serve-static.mjs` 及 README 即可复制到独立目录运行。运行机器需已有 Node.js 24.x 和 Chrome 或 Edge，使用 PowerShell 从该目录启动服务。构建目录支持绝对路径和相对路径，路径包含空格时，用引号包裹 `--root` 的值。
+
+- 默认端口为 4173，地址固定为 `127.0.0.1`，占用时服务退出并提示。测试专用的显式 `--port 0` 由系统分配空闲端口，日常运行使用固定 origin。
+- `pnpm.cmd test:e2e` 先执行生产构建，并通过 4174 启动测试服务。独立产物测试在当前 SoftEnv 会话的临时目录内复制产物，测试结束清理其临时目录。
+- 2026-12-19 已在 SoftEnv 含空格的新目录上验证冻结离线安装，复用 148 个缓存包，下载 0 个，构建通过，锁文件及全部 3 个产物文件 SHA-256 与源码工作区一致。
+- Chrome 和 Edge 均完成独立产物的冷启动与回环路径检查。验收条件与命令见 [P01-T06 测试记录](10-TEST_PLAN.md#p01-t06-回环服务与基础离线验收)。
 
