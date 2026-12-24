@@ -110,6 +110,13 @@ export class SimulationClock {
     return this.transition({ type: 'fault', code: 'initialization-failed', message: reason || '初始化失败。' });
   }
 
+  /** A boundary solve may fail even when no physical step is requested. */
+  failEvaluation(reason: string): ClockCommandResult {
+    const result = this.transition({ type: 'fault', code: 'tick-failed', message: reason || '求解失败。' });
+    if (result.accepted) this.wallSegments.length = 0;
+    return result;
+  }
+
   play(): ClockCommandResult {
     if (this.hidden) return { accepted: false, reason: '窗口处于隐藏状态。' };
     const result = this.transition({ type: 'play' });

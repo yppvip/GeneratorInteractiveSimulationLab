@@ -14,7 +14,7 @@
 | `pnpm.cmd test:e2e` | Playwright 1.66.0 的 Chrome 159.0.8154.58 和 Edge 159.0.4402.55 两个用例通过，校验 HTTP 200、页面标题、页面语言、可见主标题及页面异常 |
 | `pnpm.cmd build` | TypeScript 与 Vite 生产构建成功 |
 
-E2E 只发现 `tests/e2e` 中的用例，Vitest 只发现 `tests/unit` 中的用例。P01-T03 使用 `127.0.0.1:4174` 的 Vite 服务，从 P01-T06 起由新的 Node 回环静态服务承载同一地址的生产构建测试，要求端口可用。可以用 `pnpm.cmd test:e2e --project=chrome` 或 `--project=msedge` 单独执行。方案参考 [Vitest 配置](https://vitest.dev/config/) 和 [Playwright Web Server](https://playwright.dev/docs/test-webserver)。
+E2E 发现 `tests/e2e` 中的用例，Vitest 从 P02-T04 起发现 `tests/unit` 和 `tests/integration` 中的用例。P01-T03 使用 `127.0.0.1:4174` 的 Vite 服务，从 P01-T06 起由新的 Node 回环静态服务承载同一地址的生产构建测试，要求端口可用。可以用 `pnpm.cmd test:e2e --project=chrome` 或 `--project=msedge` 单独执行。方案参考 [Vitest 配置](https://vitest.dev/config/) 和 [Playwright Web Server](https://playwright.dev/docs/test-webserver)。
 
 ## P01-T05 公共控件测试
 
@@ -139,6 +139,23 @@ TC-E02 的事件顺序、重放及过期 generation 处理分别由 P02-T04～P0
 | `pnpm.cmd test:e2e` | Chrome 和 Edge 各 10 项通过，包括水轮控件及离线冷启动 |
 
 默认沙盒读取 pnpm 硬链接依赖返回 EPERM，沿用经批准的执行环境完成验证。模型特有的平衡初值和运行域校验随模型接入。
+
+## P02-T04 模型接口与计划事件
+
+2026-12-24，使用 SoftEnv 环境和项目锁。运行 `pnpm.cmd test` 自动发现 `tests/integration/engine-events.test.ts` 中的 16 项集成测试。M05 模拟模型采用恒净扭矩、零阻尼和独立的测试联锁，联锁条件仅用于检验命令顺序。
+
+| 用例 | 验收结果 |
+| --- | --- |
+| TC-E02 乱序计划 | 先送入未来命令，再乱序送入 tick 0 的 4 条命令。按 seq 1、2、3、4 得到应用、拒绝、应用、应用。净转矩由 0.12 pu 改为 0.07 pu 后闭合成功，第一步转速为 1.000023333333 pu |
+| TC-E02 时钟与模型 | 2 ms 步长，tick 0 加入 0.12 pu 净转矩，tick 500 撤去并切至 2 倍速。1000 tick 对应 2 s，实际应用边界为 0 和 500 |
+| 暂停与复位 | 暂停时重解代数、显式状态跳变和拓扑变更保持同一 tick。重复、过期或错误代际的命令被拒绝。复位清空计划并递增代际 |
+| TC-E03 失败原子性 | 第二步 k2 在 0.003 s 求解失败，只保留第一步的帧、命令及 tick 1。终点读数无效、跳变维度错误、事件后残差超限和步内保护拒绝均回滚当前事务 |
+| 连续事件 | 0.00073 s 限位的定位误差在 10 µs 内，切换离散状态后积分至原终点 0.002 s |
+| 初始化 | 版本查找、默认值、空向量代数模型、只读快照及观测时钟一致性通过。无效初值、配置、代数量和缺失通道返回故障诊断 |
+
+按 M05 取 `Hj=3 s`、`D=0`、`ωpu(0)=1`、`θm(0)=π/24`。第一秒加速度为 `0.12/(2·3)=0.02 s⁻¹`，第二秒保持 1.02 pu。Python 独立复算得 `θm(2)=π/24+(2π·50/12)·2.03=53.276175417126915 rad`，`Ek(2)=30·1.02²=31.212 MJ`。集成结果与解析值在测试容差内一致。
+
+ESLint、TypeScript、Vitest 137/137（121 项单测和 16 项集成测试）、Vite 构建及 Chrome/Edge 20/20 回归通过。默认沙盒读取 pnpm 硬链接返回 EPERM，使用经批准的执行环境。4174 已占用，双浏览器回归使用 SoftEnv 临时配置和 4184 回环端口，结束后清理配置。浏览器回归覆盖现有实验壳，模型引擎在 Node 内验收。
 
 ## 误差、基准与自动化
 

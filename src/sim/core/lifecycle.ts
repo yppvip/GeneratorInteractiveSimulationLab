@@ -41,7 +41,9 @@ export function transitionLifecycle(state: LifecycleState, action: LifecycleActi
         ? { status: 'paused', reasonCode: 'single-step', reason: '单步操作' }
         : null;
     case 'fault':
-      if (action.code === 'initialization-failed' ? status === 'loading' : (status === 'running' || status === 'paused')) {
+      if (action.code === 'initialization-failed'
+        ? status === 'loading'
+        : (status === 'ready' || status === 'running' || status === 'paused')) {
         return { status: 'faulted', reasonCode: action.code, reason: action.message };
       }
       return null;
