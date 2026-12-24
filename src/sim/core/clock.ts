@@ -1,3 +1,4 @@
+import { parameterSchema } from '../contracts/parameters';
 import {
   initialLifecycleState,
   transitionLifecycle,
@@ -7,8 +8,8 @@ import {
   type PauseReason,
 } from './lifecycle';
 
-export const DEFAULT_STEP_MS = 2;
-export const DEFAULT_PLAYBACK_SPEED = 1;
+export const DEFAULT_STEP_MS: number = parameterSchema.simulationStep.defaultValue;
+export const DEFAULT_PLAYBACK_SPEED: number = parameterSchema.playbackSpeed.defaultValue;
 export const MAX_TICKS_PER_BATCH = 64;
 export const MAX_WALL_LAG_MS = 250;
 
@@ -61,7 +62,8 @@ interface WallSegment {
 }
 
 function validPlaybackSpeed(speed: number): boolean {
-  return Number.isFinite(speed) && speed >= 0.25 && speed <= 2;
+  const { min, max } = parameterSchema.playbackSpeed;
+  return Number.isFinite(speed) && speed >= min && speed <= max;
 }
 
 export class SimulationClock {
@@ -79,7 +81,8 @@ export class SimulationClock {
   private committing = false;
 
   constructor({ now, stepMs = DEFAULT_STEP_MS, playbackSpeed = DEFAULT_PLAYBACK_SPEED }: ClockOptions) {
-    if (stepMs !== 1 && stepMs !== 2) throw new RangeError('固定步长必须为 1 ms 或 2 ms。');
+    const { min, max } = parameterSchema.simulationStep;
+    if (stepMs !== min && stepMs !== max) throw new RangeError('固定步长必须为 1 ms 或 2 ms。');
     if (!validPlaybackSpeed(playbackSpeed)) throw new RangeError('播放倍率必须在 0.25～2 范围内。');
     this.now = now;
     this.stepMs = stepMs;
