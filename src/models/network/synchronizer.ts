@@ -80,13 +80,21 @@ export const synchronizerModel: ModelDescriptor = {
       const port = gridPort(bus, null, internalEmf);
       return {
         ok: true, derivatives: [source.angularSpeed, 0],
-        algebraic: { ...shared, terminalVoltage: port.terminalVoltage, terminalCurrent: port.terminalCurrent },
+        algebraic: {
+          ...shared, terminalVoltage: port.terminalVoltage, terminalCurrent: port.terminalCurrent,
+          gridActivePower: 0, gridReactivePower: 0,
+        },
       };
     }
     const result = gridRhs(time, state, { ...inputs, emfPu, mechanicalPowerPu: inputs.demoDriveTorque! * state[1] });
     if (!result.ok) return result;
-    const { terminalVoltage, terminalCurrent } = result.algebraic;
-    return { ok: true, derivatives: result.derivatives, algebraic: { ...shared, terminalVoltage, terminalCurrent } };
+    const { terminalVoltage, terminalCurrent, grid } = result.algebraic;
+    return {
+      ok: true, derivatives: result.derivatives,
+      algebraic: {
+        ...shared, terminalVoltage, terminalCurrent, gridActivePower: grid.activePower, gridReactivePower: grid.reactivePower,
+      },
+    };
   },
   handleEvent: ({ patch }, checkpoint, proposed) => {
     const closed = checkpoint.context.discrete.closed === true;

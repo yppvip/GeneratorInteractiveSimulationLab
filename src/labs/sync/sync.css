@@ -1,5 +1,14 @@
 .magnetic-scene { width: 100%; max-width: 440px; }
-.sync-modes { display: flex; gap: 8px; }
+.sync-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sync-scope { display: block; width: 100%; max-width: 260px; margin: auto; }
+.sync-scope text { font-size: 12px; fill: #506676; }
+.sync-scope .sync-angle { font-size: 18px; font-weight: 600; fill: #153746; }
+.breaker-control { width: 100%; padding: 10px; margin-top: 16px; border-radius: 8px; background: #007b72; color: white; }
+.breaker-control:disabled { background: #e6edf0; color: #697e88; }
+.network-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.network-meters .metric { border-top: 1px solid #dee7eb; }
+.network-meters .metric-value { font-size: 20px; }
+.network-meters .metric dd { overflow-wrap: anywhere; }
 .sync-modes button { border-radius: 8px; background: #eef4f6; padding: 7px 16px; font-weight: 600; }
 .sync-modes button[aria-pressed="true"] { background: #d8f2eb; color: #00695f; }
 .branch-selector { display: block; font-weight: 600; margin-bottom: 16px; }

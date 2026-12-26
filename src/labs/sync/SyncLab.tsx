@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { FixedSpeedLoadLab } from './FixedSpeedLoadLab';
 import { OpenCircuitLab } from './OpenCircuitLab';
+import { GridIslandLab } from './GridIslandLab';
+
+const modes = ['空载', '恒速带载', '孤网', '并网'] as const;
 
 export function SyncLab() {
-  const [loaded, setLoaded] = useState(false);
+  const [mode, setMode] = useState<(typeof modes)[number]>('空载');
   return (
     <>
       <div role="group" aria-label="同步机实验模式" className="sync-modes">
-        <button aria-pressed={!loaded} onClick={() => setLoaded(false)}>空载</button>
-        <button aria-pressed={loaded} onClick={() => setLoaded(true)}>恒速带载</button>
+        {modes.map(item => <button key={item} aria-pressed={mode === item} onClick={() => setMode(item)}>{item}</button>)}
       </div>
-      {loaded ? <FixedSpeedLoadLab /> : <OpenCircuitLab />}
+      {mode === '空载' && <OpenCircuitLab />}
+      {mode === '恒速带载' && <FixedSpeedLoadLab />}
+      {(mode === '孤网' || mode === '并网') && <GridIslandLab key={mode} grid={mode === '并网'} />}
     </>
   );
 }
