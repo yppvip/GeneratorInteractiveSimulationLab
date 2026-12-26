@@ -76,3 +76,26 @@ test('TC-UI02 倍速、暂停、单步、复位及窄屏同期表', async ({ pag
   await expect(scope.locator('.sync-angle')).toHaveText('5.00°');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
+
+test('TC-D02 并网过载触发失步，保留同一帧并允许复位', async ({ page }) => {
+  await page.goto('/#/sync');
+  await mode(page, '并网');
+  await page.getByRole('button', { name: '合闸' }).click();
+  const torque = page.getByRole('spinbutton', { name: '轴输入' });
+  await expect(torque).toBeEnabled();
+  await torque.fill('1.5');
+  await torque.press('Enter');
+  await expect(page.getByText('命令已在 tick 0 生效')).toBeVisible();
+  await page.getByRole('button', { name: '播放' }).click();
+  await expect(page.getByText('功角达到失步阈值。')).toBeVisible();
+  await expect(page.locator('.toolbar-status')).toHaveText('故障');
+  await expect(page.getByRole('button', { name: '单步' })).toBeDisabled();
+  const scope = page.getByRole('region', { name: '同期表' });
+  const tick = await scope.getAttribute('data-tick');
+  expect(Number(tick)).toBeGreaterThan(0);
+  await expect(page.getByRole('region', { name: '断路器已闭合' })).toHaveAttribute('data-tick', tick!);
+  await page.getByRole('button', { name: '复位' }).click();
+  await expect(scope).toHaveAttribute('data-tick', '0');
+  await expect(page.getByText('断路器已断开')).toBeVisible();
+  await expect(page.getByText('功角达到失步阈值。')).toHaveCount(0);
+});

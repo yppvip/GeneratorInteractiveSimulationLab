@@ -1,8 +1,9 @@
 import { defaultBaseParameters, parameterSchema, validateParameters } from '../../sim/contracts/parameters';
 import { complex, divide, fromPolar, subtract } from '../../sim/math/complex';
-import { createPerUnitBase, electricalToMechanical, referenceAngle, wrapAngle } from '../../sim/math/perUnit';
+import { createPerUnitBase, electricalToMechanical, referenceAngle } from '../../sim/math/perUnit';
 import { evaluateRotor } from '../hydro/rotor';
 import { MIN_IMPEDANCE_PU, type RoundRotorInputs } from '../sync/roundRotor';
+import { lossOfSynchronism, powerAngleGuard, speedProtection } from '../sync/protectionLimits';
 import { gridPort, infiniteBus, type GridInputs } from './infiniteBus';
 import { measureGenerator } from './measurements';
 
@@ -94,9 +95,16 @@ export function initializeGrid(input: GridMachine) {
 }
 
 export function gridRhs(time: number, state: readonly number[], input: GridMachine) {
+  const delta = referenceAngle(state[0], input.polePairs ?? defaultBaseParameters.polePairs) - infiniteBus(time, input).gridPhase;
+  if (powerAngleGuard(delta) >= 0) return lossOfSynchronism;
+  return gridDynamics(time, state, input, delta);
+}
+
+/** The engine uses this RHS for trial points and locates the angle crossing with powerAngleLimit. */
+export function gridDynamics(time: number, state: readonly number[], input: GridMachine, delta: number) {
+  const protection = speedProtection(state[1]);
+  if (protection) return protection;
   const machine = configuration(input);
-  const delta = referenceAngle(state[0], machine.base.polePairs) - infiniteBus(time, input).gridPhase;
-  if (Math.abs(wrapAngle(delta)) >= Math.PI / 2) return { ok: false as const, reason: '功角达到失步阈值。' };
   const point = solveGridPoint(input, delta, time, state[1]);
   const rotor = evaluateRotor(state, { ...machine.base, damping: machine.damping }, {
     kind: 'power', drivePu: input.mechanicalPowerPu, counterPu: point.electromagneticPu,

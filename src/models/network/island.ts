@@ -5,6 +5,7 @@ import { calculateHydraulics } from '../hydro/hydraulics';
 import { evaluateRotor, initialRotorState } from '../hydro/rotor';
 import { calculateTurbine } from '../hydro/turbine';
 import { fixedSpeedLoadModel, solvePassiveGenerator } from '../sync/fixedSpeedLoad';
+import { speedProtection } from '../sync/protectionLimits';
 
 function operatingPoint(inputs: ModelInputs, angle: number, speed: number) {
   const {
@@ -59,6 +60,8 @@ export const islandModel: ModelDescriptor = {
     ok: true, discrete: { gateOpening: event.patch.gateCommand ?? checkpoint.context.discrete.gateOpening },
   }),
   evaluate: (_time, state, { inputs, discrete }) => {
+    const protection = speedProtection(state[1]);
+    if (protection) return protection;
     const { source, circuit, measurements, turbine, base, damping } = operatingPoint(inputs, state[0], state[1]);
     const water = turbine(Number(discrete.gateOpening));
     const rotor = evaluateRotor(state, { ...base, damping }, {

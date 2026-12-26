@@ -4,7 +4,8 @@ import { argument, fromPolar, magnitude, type Complex } from '../../sim/math/com
 import { createPerUnitBase, synchronousSpeedRpm, wrapAngle } from '../../sim/math/perUnit';
 import { initialRotorState } from '../hydro/rotor';
 import { calculateOpenCircuit, openCircuitModel } from '../sync/openCircuit';
-import { gridRhs } from './gridConnected';
+import { powerAngleLimit } from '../sync/protectionLimits';
+import { gridDynamics } from './gridConnected';
 import { gridPort, infiniteBus } from './infiniteBus';
 import { measureGenerator } from './measurements';
 
@@ -51,6 +52,7 @@ export const synchronizerModel: ModelDescriptor = {
   version: '1',
   level: 'L1',
   syncDemo: true,
+  limits: [powerAngleLimit],
   capabilities: ['shaft', 'excitation', 'three-phase'],
   parameters: [
     ...openCircuitModel.parameters, 'inertiaConstant', 'damping', 'demoDriveTorque',
@@ -86,7 +88,7 @@ export const synchronizerModel: ModelDescriptor = {
         },
       };
     }
-    const result = gridRhs(time, state, { ...inputs, emfPu, mechanicalPowerPu: inputs.demoDriveTorque! * state[1] });
+    const result = gridDynamics(time, state, { ...inputs, emfPu, mechanicalPowerPu: inputs.demoDriveTorque! * state[1] }, delta);
     if (!result.ok) return result;
     const { terminalVoltage, terminalCurrent, grid } = result.algebraic;
     return {
