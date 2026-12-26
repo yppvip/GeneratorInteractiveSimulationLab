@@ -7,6 +7,7 @@ import { openCircuitModel } from '../../models/sync/openCircuit';
 import { fixedSpeedLoadModel } from '../../models/sync/fixedSpeedLoad';
 import { islandModel } from '../../models/network/island';
 import { synchronizerModel } from '../../models/network/synchronizer';
+import { dynamicModel } from '../../labs/sync/dynamicModel';
 import { rotor } from './rotorDemo';
 import { SimulationRuntime } from './runtime';
 
@@ -23,6 +24,7 @@ self.onmessage = ({ data }: MessageEvent<WorkerCommand>) => {
     registry.register(fixedSpeedLoadModel);
     registry.register(islandModel);
     registry.register(synchronizerModel);
+    registry.register(dynamicModel);
     const scene = data.scene ?? {
       modelId: rotor.id, modelVersion: rotor.version, inputs: { demoDriveTorque: 0.12 },
     };

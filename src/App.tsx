@@ -48,7 +48,7 @@ export function App() {
       <dialog ref={guide} aria-labelledby="guide-title">
         <h2 id="guide-title">使用指南</h2>
         <p>从首页选择实验室，查看学习目标和计划开放阶段。建议先了解水轮机的机械能转换，再学习同步发电和异步发电。</p>
-        <p>水轮发电机提供水力计算和独立转子实验。同步发电机提供空载与恒速带载实验。可用 Tab 选择入口，按 Enter 进入，用浏览器后退键返回。</p>
+        <p>水轮发电机提供水力计算和独立转子实验。同步发电机提供空载、恒速带载、孤网、并网和动态控制实验。可用 Tab 选择入口，按 Enter 进入，用浏览器后退键返回。</p>
         <form method="dialog"><button>关闭</button></form>
       </dialog>
     </>

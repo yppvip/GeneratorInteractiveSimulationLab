@@ -15,7 +15,7 @@ import { calculateOpenCircuit } from '../../models/sync/openCircuit';
 import { powerAngleLimit, speedProtection } from '../../models/sync/protectionLimits';
 import type { DiscreteState, ModelDescriptor, ModelInputs } from '../../sim/contracts/model';
 import { defaultBaseParameters, parameterSchema } from '../../sim/contracts/parameters';
-import type { SimulationScene } from '../../sim/contracts/worker';
+import presets from '../../presets/dynamics.json';
 import type { Complex } from '../../sim/math/complex';
 import { createPerUnitBase, referenceAngle, synchronousSpeedRpm, wrapAngle } from '../../sim/math/perUnit';
 
@@ -200,10 +200,4 @@ export const dynamicModel: ModelDescriptor = {
   }),
 };
 
-export const dynamicPresets = {
-  manual: { connectionMode: 'island' },
-  pid: { connectionMode: 'island', governorMode: 'pid', avrMode: 'auto' },
-  droop: { connectionMode: 'island', governorMode: 'droop', avrMode: 'auto', waterStartingTime: 0.5, governorDroop: 0.08 },
-  grid: { connectionMode: 'grid', loadBranch: 'open', gateCommand: 0.4, governorMode: 'droop', avrMode: 'auto',
-    waterStartingTime: 0.5, governorDroop: 0.1, gateTimeConstant: 2, avrGain: 1, damping: 3 },
-} as const satisfies Record<string, SimulationScene['inputs']>;
+export const dynamicPresets = presets as Readonly<Record<keyof typeof presets, ModelInputs>>;

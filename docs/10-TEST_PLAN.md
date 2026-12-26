@@ -450,6 +450,18 @@ TC-D02 并网开度 0.4、Tw=0.5 s、Rgov=0.10、Tg=2 s、Ka=1、D=3，初始功
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 362/362、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 62/62 通过。Chrome 和 Edge 各 31 项通过。闭环轨迹由 Node 引擎验证，动态面板在 P07-T06 接入。
 
+## P07-T06 动态实验面板及控制验收
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test:e2e`，其中 `tests/e2e/control-lab.spec.ts` 每个浏览器 6 项通过。
+
+在同步发电机的动态模式中切换手动、PID＋AVR、短水柱调差、长水柱振荡对照、无阻尼甩负荷和并网调差＋AVR。实际 Worker 提交调速和励磁模式切换、参考值及扰动，显示生效 tick 和拒绝理由。0.05 pu 的开度下限、导叶限速、励磁上限 200 A、自动接入偏置越界拒绝、切回手动跟踪当前状态通过。
+
+TC-D01 页面在 tick 0 将 R 从 1.6 降至 1.2 pu，电磁功率升至 4.166 MW，频率先降，导叶和场电流上升。TC-D02 无阻尼工况在 tick 0 甩负荷，2 ms 步长下保留 tick 2596、5.192 s 和 64.996 Hz 的最后有效帧。并网转矩阶跃和过载失步后，通过复位或切换预设恢复初值。页面按点击时刻提交，模型数值基准按 1 s 施加扰动。
+
+TC-UI02 验证倍速、暂停、单步、复位、键盘操作、减弱动画、1280、768 和 360 px 布局。控制器、响应和功率区使用相同 tick。回归复验 TC-M11、TC-M12、60 s 平衡、30 s 轨迹与半步长误差、失步和超速保护。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 362/362、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 74/74 通过。Chrome 和 Edge 各 37 项通过，动态实验页每个浏览器 6 项。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

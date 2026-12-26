@@ -100,7 +100,7 @@ test.each(['manual', 'pid', 'droop'] as const)('TC-D01 %s 负荷阶跃，30 s �
 }, trajectoryTimeoutMs);
 
 test('长水柱高增益调差对照保留持续振荡，限位交叉有记录', () => {
-  const response = trajectory({ ...dynamicPresets.droop, waterStartingTime: 1.5, governorDroop: 0.05 }, 2, 'loadStep');
+  const response = trajectory(dynamicPresets.oscillating, 2, 'loadStep');
   expect(response.tailRange).toBeGreaterThan(1);
   expect(response.peakGate).toBeLessThanOrEqual(1);
   expect(response.samples.every(row => row.data.gateOpening! >= 0.05)).toBe(true);
@@ -147,7 +147,7 @@ test('TC-D02 过载失步与无阻尼甩负荷超速，两档均回滚越限候�
     expect(overload.diagnostic.eventId).toBe('loss-of-synchronism');
     expect(Number(overload.frame.point.algebraic.powerAngle)).toBeLessThan(Math.PI / 2);
     expect(Math.abs(overload.time - trips.lossOfSynchronismSeconds)).toBeLessThan(1e-5);
-    const release = trip({ ...dynamicPresets.manual, damping: 0 }, 'loadRejection', step);
+    const release = trip(dynamicPresets.release, 'loadRejection', step);
     expect(release.diagnostic.reason).toContain('超速');
     expect(release.frame.data.rotorSpeedPu).toBeLessThanOrEqual(1.3);
     expect(release.frame.data.activePower).toBe(0);

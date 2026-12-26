@@ -1,0 +1,14 @@
+{
+  "manual": { "connectionMode": "island" },
+  "pid": { "connectionMode": "island", "governorMode": "pid", "avrMode": "auto" },
+  "droop": {
+    "connectionMode": "island", "governorMode": "droop", "avrMode": "auto",
+    "waterStartingTime": 0.5, "governorDroop": 0.08
+  },
+  "oscillating": { "connectionMode": "island", "governorMode": "droop", "avrMode": "auto" },
+  "release": { "connectionMode": "island", "damping": 0 },
+  "grid": {
+    "connectionMode": "grid", "loadBranch": "open", "gateCommand": 0.4, "governorMode": "droop", "avrMode": "auto",
+    "waterStartingTime": 0.5, "governorDroop": 0.1, "gateTimeConstant": 2, "avrGain": 1, "damping": 3
+  }
+}
