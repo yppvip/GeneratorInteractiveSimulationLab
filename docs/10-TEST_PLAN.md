@@ -222,6 +222,16 @@ M01 L1 采用 `u=u_cmd`、`Ht=Hn`、`q=u√(Hn/Hb)`、`Q=Qb·q`、`Ph=ρgHtQ/10�
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 189/189、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 26/26 通过。Chrome 和 Edge 各 13 项通过。M02 代数解在 Node 中验证。
 
+## P03-T03 转动惯量与转速响应
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/rotor.test.ts`，11 项通过。
+
+M05 初角 π/24，初速 1 pu，Hj=3 s，Sb=10 MVA，D=0，驱动和反转矩分别为 0.15、0.03 pu。Python 独立复算得 J=87541.50266697982 kg·m²。1 ms 和 2 ms 步长下，1 s 时转速 1.02 pu、机械角 26.57263786161367 rad、动能 31.212 MJ。轴上净功率梯形积分与动能增量 1.212 MJ 一致。
+
+额定平衡下 30000 tick 对应 60 s，转速 1 pu、动能 30 MJ 保持初值，连续机械角与 1570.9272264887964 rad 的参考值误差小于 10⁻⁸ rad。D=0.5 时 1 s 转速符合解析值 1.0191893404889625 pu。起动、过速回滚、非默认基准、功率和转矩输入等价及复位均通过。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 200/200、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 26/26 通过。Chrome 和 Edge 各 13 项通过。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
