@@ -308,6 +308,14 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 258/258、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项通过，公共测量在 Node 验证。
 
+## P05-T03 功率三角形及电压/电流相量
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/phasor-view.test.ts`，5 项通过。
+
+用 P05-T02 的测量结果渲染 SVG 与数值表。R 支路同相，Q 位于横轴。RL 电流滞后，Q 向上。RC 电流超前，Q 向下。P<0、Q<0 时终点在左下象限。两轴同尺度，标幺电压和电流共用比例，零向量保持原点。开路功率因数显示空值。静态渲染检查图形焦点、读数和单位，P05-T05 接入可操作的负载场景。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 263/263、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项现有页面回归通过，图表组件在 Node 中验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

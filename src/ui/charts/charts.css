@@ -1,0 +1,8 @@
+.electrical-chart { margin: 0; padding: 16px; border: 1px solid #dee7eb; border-radius: 12px; }
+.electrical-chart figcaption { font-weight: 600; }
+.electrical-chart svg { display: block; width: min(100%, 260px); margin: auto; }
+.electrical-chart svg text { font-size: 13px; fill: #365a6b; }
+.electrical-chart table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.electrical-chart th, .electrical-chart td { border-top: 1px solid #e3ebee; padding: 6px 0; }
+.electrical-chart th { text-align: left; font-weight: 500; }
+.electrical-chart td { text-align: right; }
