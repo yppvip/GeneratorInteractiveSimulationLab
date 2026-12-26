@@ -1,8 +1,8 @@
 import { labs, type Lab } from '../app/routes';
 import { HydroLab } from './hydro/HydroLab';
-import { OpenCircuitLab } from './sync/OpenCircuitLab';
+import { SyncLab } from './sync/SyncLab';
 
-const workbenches = { hydro: HydroLab, sync: OpenCircuitLab };
+const workbenches = { hydro: HydroLab, sync: SyncLab };
 
 export function LabLayout({ lab }: { lab: Lab }) {
   const Workbench = workbenches[lab.id as keyof typeof workbenches];

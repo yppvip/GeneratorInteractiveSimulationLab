@@ -1,0 +1,9 @@
+{
+  "modelId": "sync-fixed-load",
+  "modelVersion": "1",
+  "inputs": {
+    "loadBranch": "R",
+    "shaftSpeedCommand": 250,
+    "fieldCurrentCommand": 100
+  }
+}

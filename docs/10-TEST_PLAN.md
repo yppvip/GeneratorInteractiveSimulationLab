@@ -326,6 +326,16 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 270/270、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项现有页面回归通过，波形组件在 Node 中验证。
 
+## P05-T05 恒速三相负载实验面板
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test:e2e`，新增 `tests/e2e/load-controls.spec.ts` 每浏览器 3 项。
+
+同步入口切换空载和恒速带载。默认 12 对极、250 rpm、100 A、R=1.6 pu，机端有功为 3.936620 MW，所需轴功率为 3.985828 MW。RL 与 RC 的机端无功分别为 0.771545 和 −1.225340 Mvar，三档均按机端有功加铜损核对理想驱动功率。
+
+单步后参数在 tick 1 生效。零励磁电压和功率归零，开路电流为零且功率因数为空。零速带载拒绝，恢复额定转速后允许接入。修改电枢电阻重建场景，复位恢复预设，切回空载隔离旧场景状态。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 270/270、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 48/48 通过。Chrome 和 Edge 各 24 项通过，含既有离线产物验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
