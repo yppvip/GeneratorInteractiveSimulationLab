@@ -316,6 +316,16 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 263/263、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项现有页面回归通过，图表组件在 Node 中验证。
 
+## P05-T04 三相端电压与电流波形
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/waveform.test.ts`，7 项通过。
+
+50 Hz 相 RMS 100 V，窗口中心相位为零。每周期 192 个等间隔，含首末端点，计算 RMS 时剔除重复末点。正序峰值索引为 96、160、32，周期内相隔 64 点。三相有效值相对误差均小于 0.1%。电流相量滞后 90° 时峰值延迟 5 ms。
+
+1、3、5 周期窗口中心与快照同相。多圈相位折返一致，非法窗长和频率被拒绝。零频率显示无周期提示，零电流时游标值为零。冻结及游标浏览器交互随 P05-T05 验收。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 270/270、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项现有页面回归通过，波形组件在 Node 中验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
