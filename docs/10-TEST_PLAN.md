@@ -394,6 +394,14 @@ E=1.1 pu、Vg=1 pu、δ=30°、Xd=1.6 pu、Xq=0.9 pu、Xg=0.1 pu。Python 独立
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 316/316、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 60/60 通过。Chrome 和 Edge 各 30 项通过。
 
+## P07-T01 刚性水柱动态
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test`，其中 `tests/integration/water-column.test.ts` 3 项通过。
+
+Hn=Hb=45 m、Tw=1.5 s、Qb=25 m³/s，tick 0 开度从 0.70 增至 0.71。阶跃瞬间 q=0.70、Ht=43.7413211664 m，Ph 从 7.725375 降至 7.5092913112 MW。独立 Python 解析复算 q(t)=0.71 tanh(atanh(0.70/0.71)+t/(1.5×0.71))，1 s 时 q=0.7084617673、Ph=7.7849187984 MW，20 s 时 q=0.71、Ph=7.8357375 MW。每秒比较 1 ms 和 2 ms 轨迹及解析值，流量差小于 10⁻¹⁰ pu，功率差小于 10⁻⁹ MW。开度 0.05 和水头 5 m 边界可用，越界命令拒绝，非法流量初值拒绝。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 319/319、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 60/60 通过。Chrome 和 Edge 各 30 项通过。刚性水柱在 Node 引擎中验证，页面仍使用 L1 水力演示。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

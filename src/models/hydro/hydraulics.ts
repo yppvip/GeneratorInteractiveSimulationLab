@@ -29,6 +29,13 @@ export function calculateHydraulics(inputs: Partial<HydraulicInputs> = {}): Hydr
   const gateOpening = gateCommand;
   const turbineHead = netHead;
   const waterFlowPu = gateOpening * Math.sqrt(turbineHead / headBase);
+  return hydraulicReadings({ waterDensity, gravity, flowBase }, gateOpening, waterFlowPu, turbineHead);
+}
+
+export function hydraulicReadings(
+  { waterDensity, gravity, flowBase }: Pick<HydraulicInputs, 'waterDensity' | 'gravity' | 'flowBase'>,
+  gateOpening: number, waterFlowPu: number, turbineHead: number,
+): HydraulicReadings {
   const flow = flowBase * waterFlowPu;
   const hydraulicPower = waterDensity * gravity * turbineHead * flow / 1e6;
   return Object.freeze({ gateOpening, waterFlowPu, flow, turbineHead, hydraulicPower });
