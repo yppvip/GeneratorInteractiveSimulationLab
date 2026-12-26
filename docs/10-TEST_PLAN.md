@@ -254,6 +254,14 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 217/217、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 34/34 通过。Chrome 和 Edge 各 17 项通过，页面回归覆盖现有水力工作台。
 
+## P04-T02 励磁、磁通与空载特性
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/excitation.test.ts`，16 项通过。
+
+以 6.3 kV 线 RMS、50 Hz、100 匝及绕组系数 0.95 标定。Python 独立复算 Φb=0.1723540297463916 Wb。0、100、150、200 A 对应相对磁通 0、1、1.3160602794、1.4323323584，200 A 时实际磁通 0.2468682539 Wb。以 0.0001 A 的左右差分验证膝点导数均趋近 0.01 A⁻¹，饱和段斜率递减。检查电压、频率、匝数和绕组系数变化及非法参数拒绝。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 233/233、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 34/34 通过。Chrome 和 Edge 各 17 项通过。励磁计算在 Node 中验收。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
