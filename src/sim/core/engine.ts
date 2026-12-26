@@ -207,6 +207,10 @@ export class SimulationEngine {
     return this.recorder.snapshot;
   }
 
+  takeHistoryChanges() {
+    return this.recorder.takeChanges();
+  }
+
   play(): ClockCommandResult {
     if (this.busy) return { accepted: false, reason: '事务执行期间不可播放。' };
     const previous = this.clock.snapshot.reasonCode;

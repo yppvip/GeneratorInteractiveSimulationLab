@@ -22,6 +22,11 @@ describe('仿真时间采样与有界历史', () => {
     const { samples, events } = history.snapshot;
     expect(samples).toMatchObject({ firstTick: 100, lastTick: 300050, truncated: true });
     expect(samples.rows.map(row => row.tick)).toEqual(Array.from({ length: 6000 }, (_, i) => (i + 2) * 50));
+    expect(history.takeChanges().samples).toEqual(samples.rows);
+    expect(history.takeChanges()).toEqual({ samples: [], events: [] });
+    sample(300050);
+    expect(history.takeChanges().samples).toEqual([history.snapshot.samples.rows.at(-1)]);
+    expect(history.snapshot.samples.rows).toHaveLength(6000);
     expect(full.rows[0].tick).toBe(0);
     expect(events).toMatchObject({ rows: [], firstTick: null, lastTick: null, truncated: false });
   });
@@ -42,6 +47,7 @@ describe('仿真时间采样与有界历史', () => {
     expect(events).toMatchObject({ firstTick: 1, lastTick: 1, truncated: true });
     expect(events.rows.map(row => row.kind === 'command' && row.outcome.event.seq))
       .toEqual(Array.from({ length: 1000 }, (_, index) => index + 1));
+    expect(engine.takeHistoryChanges().events).toEqual(events.rows);
     expect(samples).toMatchObject({ firstTick: 0, lastTick: 0, truncated: false });
     engine.reset();
     expect(engine.history.events).toMatchObject({ rows: [], firstTick: null, lastTick: null, truncated: false });

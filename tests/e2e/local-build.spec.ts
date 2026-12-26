@@ -246,6 +246,9 @@ test('阻断外网后冷启动独立构建、打开深链接并操作公共控�
   await expect(page.getByText('-1.225340')).toBeVisible();
   await expect(page.getByText('电流超前')).toBeVisible();
   await expect(page.getByRole('figure', { name: '三相电流波形' })).toBeVisible();
+  await page.getByRole('button', { name: '动态', exact: true }).click();
+  await page.getByRole('button', { name: '实时趋势与因果' }).click();
+  await expect(page.getByRole('region', { name: '实时趋势', exact: true }).locator('canvas')).toBeVisible();
   await page.getByRole('link', { name: '返回首页' }).click();
   await expect(page.getByRole('heading', { name: '实验室导航' })).toBeVisible();
   expect(externalRequests).toEqual([]);

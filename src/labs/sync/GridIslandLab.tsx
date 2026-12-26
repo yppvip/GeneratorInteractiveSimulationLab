@@ -6,6 +6,7 @@ import type { SimulationScene } from '../../sim/contracts/worker';
 import { LabToolbar } from '../../ui/LabToolbar';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
+import { TrendPanel } from '../../ui/charts/TrendPanel';
 import { SyncScope } from './SyncScope';
 
 const { fieldCurrentCommand, shaftSpeedCommand, demoDriveTorque, gateCommand, loadResistance,
@@ -15,7 +16,7 @@ export function GridIslandLab({ grid }: { grid: boolean }) {
   const [scene, setScene] = useState<SimulationScene>(() => grid
     ? { modelId: 'sync-grid', modelVersion: '1', inputs: { gridInitialPhase: -Math.PI / 36 } }
     : { modelId: 'sync-island', modelVersion: '1', inputs: { loadBranch: 'R' } });
-  const simulation = useSimulation(scene);
+  const simulation = useSimulation(scene, true);
   const { bridge, frame, status, lastEvent, runKey } = simulation;
   const data = frame?.data;
   const inputs = frame?.point.context.inputs;
@@ -92,6 +93,7 @@ export function GridIslandLab({ grid }: { grid: boolean }) {
           </>}
         </section>
       </div>
+      <TrendPanel simulation={simulation} modelId={scene.modelId} />
       {grid && <p className="control-hint">圆转子 · 平衡基波相量。开路时源侧恒速，合闸后由轴转矩驱动。功率跳变按相量重算，省略开关冲击和时延。</p>}
     </>
   );

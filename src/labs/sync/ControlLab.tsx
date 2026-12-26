@@ -7,6 +7,7 @@ import type { SimulationScene } from '../../sim/contracts/worker';
 import { LabToolbar } from '../../ui/LabToolbar';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
+import { TrendPanel } from '../../ui/charts/TrendPanel';
 import { disturbancePatches } from './disturbances';
 import './control.css';
 
@@ -121,7 +122,7 @@ function DynamicWorkbench({ preset }: { preset: Preset }) {
   const [scene] = useState<SimulationScene>(() => ({
     modelId: 'sync-dynamic', modelVersion: '1', inputs: presets[preset] as ModelInputs,
   }));
-  const simulation = useSimulation(scene);
+  const simulation = useSimulation(scene, true);
   const { bridge, frame, lastEvent, status, runKey } = simulation;
   const disabled = !frame || status === 'faulted';
   const inputs = frame?.point.context.inputs;
@@ -156,6 +157,7 @@ function DynamicWorkbench({ preset }: { preset: Preset }) {
           <ControlReadings frame={frame} faulted={status === 'faulted'} />
         </div>
       </>}
+      <TrendPanel simulation={simulation} modelId={scene.modelId} />
     </>
   );
 }

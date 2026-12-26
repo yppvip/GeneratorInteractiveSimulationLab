@@ -10,7 +10,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function session(now = () => Date.now()) {
+function session(now = () => Date.now(), trackHistory = false) {
   vi.useFakeTimers({ now: 0 });
   const engine = setup({}, { now, inputs: { demoDriveTorque: 0.12 } });
   const snapshots: WorkerSnapshot[] = [];
@@ -20,7 +20,10 @@ function session(now = () => Date.now()) {
     snapshots.push(snapshot);
     store.receive(structuredClone(snapshot));
   });
-  runtime.receive({ ...engine.identity, seq: 0, type: 'init', hidden: false });
+  runtime.receive({
+    ...engine.identity, seq: 0, type: 'init', hidden: false,
+    scene: { modelId: engine.snapshot.modelId, modelVersion: engine.snapshot.modelVersion, trackHistory },
+  });
   let seq = 0;
   function send(action: SimulationAction) {
     const command = { ...engine.identity, seq: ++seq, ...action };
@@ -30,6 +33,27 @@ function session(now = () => Date.now()) {
   }
   return { engine, runtime, store, snapshots, send };
 }
+
+test('趋势增量按 10 Hz 合并，保留同 tick 前后帧并隔离旧代际', () => {
+  const { engine, store, send, snapshots } = session(() => Date.now(), true);
+  send({ type: 'play' });
+  vi.advanceTimersByTime(1000);
+  send({ type: 'pause' });
+  expect(store.getSnapshot().history.samples.map(row => row.tick)).toEqual(engine.history.samples.rows.map(row => row.tick));
+  expect(snapshots.flatMap(row => row.historyChanges!.samples)).toHaveLength(11);
+  send({ type: 'schedule', patch: { demoDriveTorque: 0.1 } });
+  send({ type: 'schedule', patch: { demoDriveTorque: 0.2 } });
+  const { history } = store.getSnapshot();
+  expect(history.samples).toHaveLength(11);
+  expect(history.events).toEqual(engine.history.events.rows);
+  expect(history.samples.at(-1)?.point.context.inputs.demoDriveTorque).toBe(0.2);
+  expect(Object.isFrozen(history.events[0])).toBe(true);
+  const stale = snapshots.at(-1)!;
+  send({ type: 'reset' });
+  store.receive({ ...stale, seq: stale.seq + 100 });
+  expect(store.getSnapshot().history.events).toHaveLength(0);
+  expect(store.getSnapshot().history.samples.map(row => row.tick)).toEqual([0]);
+});
 
 test('TC-E02 以 20 Hz 发布运行快照，倍率改变墙时推进，历史仍按 10 Hz 采样', () => {
   const { engine, send, snapshots, store } = session();

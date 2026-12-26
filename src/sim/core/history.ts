@@ -15,10 +15,16 @@ export type HistoryEvent =
     }
   | { readonly kind: 'diagnostic'; readonly tick: number; readonly diagnostic: EngineDiagnostic };
 
+export interface HistoryRows {
+  readonly samples: readonly ModelFrame[];
+  readonly events: readonly HistoryEvent[];
+}
+
 class Ring<T extends { readonly tick: number }> {
   private readonly entries: T[] = [];
   private next = 0;
   private truncated = false;
+  private pending = 0;
 
   constructor(private readonly capacity: number) {}
 
@@ -29,11 +35,21 @@ class Ring<T extends { readonly tick: number }> {
   append(entry: T, replaceLast = false): void {
     if (replaceLast) {
       this.entries[(this.next + this.capacity - 1) % this.capacity] = entry;
+      this.pending = Math.max(1, this.pending);
       return;
     }
     if (this.entries.length === this.capacity) this.truncated = true;
     this.entries[this.next] = entry;
     this.next = (this.next + 1) % this.capacity;
+    this.pending = Math.min(this.pending + 1, this.capacity);
+  }
+
+  /** The single Worker publisher reads only changed rows, including replacements at the same tick. */
+  takeChanges(): readonly T[] {
+    const start = (this.next + this.capacity - this.pending) % this.capacity;
+    const rows = Array.from({ length: this.pending }, (_, index) => this.entries[(start + index) % this.capacity]);
+    this.pending = 0;
+    return Object.freeze(rows);
   }
 
   get snapshot() {
@@ -66,6 +82,10 @@ export class SimulationHistory {
       samples: this.samples.snapshot,
       events: this.events.snapshot,
     });
+  }
+
+  takeChanges(): HistoryRows {
+    return { samples: this.samples.takeChanges(), events: this.events.takeChanges() };
   }
 
   sample(frame: ModelFrame): void {

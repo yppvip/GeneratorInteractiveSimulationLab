@@ -52,6 +52,10 @@ Playwright Core 1.66.0 临时包通过 npm 注册表 SHA-512 完整性校验。�
 
 `eslint@10.17.0`、`@eslint/js@10.0.1` 和 `typescript-eslint@8.76.0` 已加入锁文件。已核对 Node 24、ESLint 10 和 TypeScript 6.0.3 的版本范围，并通过冻结安装、lint 和类型检查。参考 [ESLint 运行要求](https://eslint.org/docs/latest/use/getting-started#prerequisites) 和 [typescript-eslint 兼容范围](https://typescripteslint.com/users/dependency-versions/)。
 
+## P08-T01 趋势依赖
+
+锁定 ECharts 6.1.0、zrender 6.1.0 与 tslib 2.3.0。依赖安装使用 SoftEnv 缓存，`pnpm.cmd install --offline --frozen-lockfile --ignore-scripts` 通过。生产构建仅在展开趋势时加载 Canvas 折线模块，压缩后约 163 kB。参考 [ECharts 6.1.0](https://github.com/apache/echarts/releases/tag/6.1.0) 和 [按需导入](https://echarts.apache.org/handbook/en/basics/import/)。
+
 ## 目录及生效范围
 
 | 用途 | 目录 | 结果 |

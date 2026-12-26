@@ -6,6 +6,7 @@ import type { ModelInputs } from '../../sim/contracts/model';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { LabToolbar } from '../../ui/LabToolbar';
+import { TrendPanel } from '../../ui/charts/TrendPanel';
 import presets from '../../presets/hydro.json';
 import { TurbineScene } from './TurbineScene';
 import './hydro.css';
@@ -15,7 +16,7 @@ const { netHead, gateCommand, turbineEfficiency, demoDriveTorque, demoCounterTor
 export function HydroLab() {
   const [scene, setScene] = useState<SimulationScene>(presets.hydraulic);
   const hydraulic = scene.modelId === presets.hydraulic.modelId;
-  const simulation = useSimulation(scene);
+  const simulation = useSimulation(scene, true);
   const { bridge, status, lastEvent, frame, runKey } = simulation;
   const inputs = frame?.point.context.inputs;
   const data = frame?.data;
@@ -88,6 +89,7 @@ export function HydroLab() {
           </>}
         </section>
       </div>
+      <TrendPanel simulation={simulation} modelId={scene.modelId} />
     </section>
   );
 }

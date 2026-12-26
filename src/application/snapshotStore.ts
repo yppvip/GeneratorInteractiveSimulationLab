@@ -1,7 +1,9 @@
 import { MODEL_SCHEMA_VERSION } from '../sim/contracts/model';
 import type { EventReply, WorkerSnapshot } from '../sim/contracts/worker';
+import { EVENT_CAPACITY, SAMPLE_CAPACITY, type HistoryRows } from '../sim/core/history';
 
 interface ViewState {
+  readonly history: HistoryRows;
   readonly current: WorkerSnapshot | null;
   readonly previous: WorkerSnapshot | null;
   readonly lastEvent: EventReply | null;
@@ -11,8 +13,19 @@ interface ViewState {
 }
 
 const empty: ViewState = Object.freeze({
+  history: Object.freeze({ samples: Object.freeze([]), events: Object.freeze([]) }),
   current: null, previous: null, lastEvent: null, error: null, disconnected: false, resetting: false,
 });
+
+function mergeHistory(previous: HistoryRows, changes?: HistoryRows): HistoryRows {
+  if (!changes || (!changes.samples.length && !changes.events.length)) return previous;
+  const replaceLast = previous.samples.at(-1)?.tick === changes.samples[0]?.tick;
+  const samples = replaceLast ? previous.samples.slice(0, -1) : previous.samples;
+  return Object.freeze({
+    samples: changes.samples.length ? Object.freeze([...samples, ...changes.samples].slice(-SAMPLE_CAPACITY)) : previous.samples,
+    events: changes.events.length ? Object.freeze([...previous.events, ...changes.events].slice(-EVENT_CAPACITY)) : previous.events,
+  });
+}
 
 // Structured cloning removes the engine's freeze flags. Restore them once at the boundary.
 function freezeTree(value: unknown): void {
@@ -62,6 +75,7 @@ export class SnapshotStore {
       && snapshot.clock.tick > current.clock.tick ? current : null;
     this.update({
       ...empty,
+      history: mergeHistory(this.state.history, snapshot.historyChanges),
       current: snapshot,
       previous,
       lastEvent,
