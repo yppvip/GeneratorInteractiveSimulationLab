@@ -298,6 +298,16 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 251/251、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项通过，负载相量在 Node 中验证。
 
+## P05-T02 P、Q、S、PF 公共测量
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/power.test.ts`，7 项通过。
+
+按电流流出机端为正，使用相 RMS 标幺量计算 S=VI*，三相 SI 对照 3VI*。RL 默认工况 Python 独立复算得 P=3.0861816218 MW、Q=0.7715454054 Mvar、|S|=3.1811632016 MVA、PF=0.9701425001、相位差 0.2449786631 rad。铜损 0.0385772703 MW，轴电磁功率为机端有功与铜损之和。RC 的 Q 和相位差均为负，R 的 Q 为零。
+
+零视在功率及低于 10⁻⁸ pu 时 PF 和相位差为空，达到阈值后可读。测试反向功率、峰值换算、零速开路、非零电流零速拒绝和账本不闭合诊断。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 258/258、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项通过，公共测量在 Node 验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
