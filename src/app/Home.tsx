@@ -16,7 +16,7 @@ export function Home() {
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d={lab.icon} /></svg>
             <strong>{lab.name}</strong>
             <p>{lab.goal}</p>
-            <small>计划开放 · Phase {lab.phase}<span aria-hidden="true">→</span></small>
+            <small>{lab.id === 'hydro' ? '进入实验' : '计划开放 · Phase ' + lab.phase}<span aria-hidden="true">→</span></small>
           </a>
         ))}
       </nav>

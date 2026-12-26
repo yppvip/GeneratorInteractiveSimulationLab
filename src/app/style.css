@@ -81,8 +81,6 @@ small span { color: #007b72; }
 .tabs [aria-current] { background: #d8f2eb; }
 .workspace { padding: 4%; }
 .workspace h2 { font-size: 20px; margin-top: 28px; }
-.controls-preview { border-top: 1px solid #dee7eb; margin-top: 28px; }
-.controls-preview > p { font-size: 14px; margin-top: 8px; }
 .simulation-toolbar {
   display: flex;
   align-items: center;
@@ -127,8 +125,6 @@ small span { color: #007b72; }
 .toolbar-readout span { font: 14px/1.65 system-ui, "Microsoft YaHei", sans-serif; }
 .toolbar-readout .toolbar-status { color: #006f68; font-weight: 600; }
 .toolbar-readout .toolbar-time { font-variant-numeric: tabular-nums; color: #506676; }
-.preview-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.preview-panels + .preview-panels { margin-top: 16px; }
 .control-panel { border: 1px solid #dee7eb; border-radius: 12px; padding: 18px; }
 .control-panel h3 { font-size: 16px; margin: 0 0 14px; }
 .parameter-field + .parameter-field { margin-top: 16px; }
@@ -172,7 +168,6 @@ dialog p { margin-top: 14px; }
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 768px) {
-  .preview-panels { grid-template-columns: 1fr; }
   .toolbar-readout { margin-left: 0; }
 }
 @media (max-width: 600px) {

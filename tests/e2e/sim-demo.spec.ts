@@ -5,6 +5,8 @@ test('Worker 单步、扭矩命令、倍速和暂停读数使用同一仿真时�
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/#/hydro');
+  await page.getByRole('button', { name: '独立转子' }).click();
+  await expect(page.getByRole('spinbutton', { name: '轴输入扭矩' })).toBeEnabled();
   const toolbar = page.getByRole('group', { name: '仿真工具栏' });
   const status = toolbar.getByRole('status');
   const time = toolbar.locator('.toolbar-time');
@@ -73,8 +75,8 @@ test('复位后重投旧代际快照和旧命令，当前读数及命令状态�
   await page.addInitScript(() => {
     const post = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (message: unknown) {
-      const command = message as { type: string };
-      if (command.type === 'init') {
+      const command = message as { type: string; scene?: { modelId: string } };
+      if (command.type === 'init' && command.scene?.modelId === 'hydro-rotor') {
         this.addEventListener('message', (event: MessageEvent<WorkerSnapshot>) => {
           if (event.data.generation === 0) {
             const old = event.data;
@@ -92,6 +94,8 @@ test('复位后重投旧代际快照和旧命令，当前读数及命令状态�
     };
   });
   await page.goto('/#/hydro');
+  await page.getByRole('button', { name: '独立转子' }).click();
+  await expect(page.getByRole('spinbutton', { name: '轴输入扭矩' })).toBeEnabled();
   const toolbar = page.getByRole('group', { name: '仿真工具栏' });
   const time = toolbar.locator('.toolbar-time');
   const step = toolbar.getByRole('button', { name: '单步' });

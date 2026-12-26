@@ -1,5 +1,5 @@
 import { MODEL_SCHEMA_VERSION } from '../sim/contracts/model';
-import type { SimulationAction, WorkerCommand } from '../sim/contracts/worker';
+import type { SimulationAction, SimulationScene, WorkerCommand } from '../sim/contracts/worker';
 import { SnapshotStore } from './snapshotStore';
 
 export class SimBridge {
@@ -11,7 +11,7 @@ export class SimBridge {
   private generation = 0;
   private seq = 0;
 
-  connect(): () => void {
+  connect(scene?: SimulationScene): () => void {
     this.disconnect();
     try {
       this.runId = crypto.randomUUID();
@@ -26,7 +26,7 @@ export class SimBridge {
       worker.onerror = () => this.fail(worker, '仿真 Worker 运行失败。');
       worker.onmessageerror = () => this.fail(worker, '仿真快照读取失败。');
       document.addEventListener('visibilitychange', this.onVisibility);
-      this.post({ ...this.identity(), type: 'init', hidden: document.hidden });
+      this.post({ ...this.identity(), type: 'init', hidden: document.hidden, scene });
     } catch {
       this.disconnect();
       this.store.fail('仿真 Worker 启动失败。');

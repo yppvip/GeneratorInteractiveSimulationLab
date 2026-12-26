@@ -28,7 +28,8 @@ test('键盘访问全部入口，刷新和返回时保留导航位置', async ({
     const title = await entry.locator('strong').innerText();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: title })).toBeFocused();
-    await expect(page.getByText(/预留入口/)).toBeVisible();
+    if (title === '水轮发电机') await expect(page.getByRole('region', { name: '水轮机工作台' })).toBeVisible();
+    else await expect(page.getByText(/预留入口/)).toBeVisible();
     await page.reload();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.goBack();

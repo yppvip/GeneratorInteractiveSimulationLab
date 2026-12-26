@@ -1,0 +1,12 @@
+{
+  "hydraulic": {
+    "modelId": "hydro-workbench",
+    "modelVersion": "1",
+    "inputs": {}
+  },
+  "rotor": {
+    "modelId": "hydro-rotor",
+    "modelVersion": "1",
+    "inputs": { "damping": 0, "demoDriveTorque": 0.12, "demoCounterTorque": 0 }
+  }
+}

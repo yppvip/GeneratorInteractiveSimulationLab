@@ -1,5 +1,5 @@
 import { labs, type Lab } from '../app/routes';
-import { ControlsPreview } from './ControlsPreview';
+import { HydroLab } from './hydro/HydroLab';
 
 export function LabLayout({ lab }: { lab: Lab }) {
   return (
@@ -13,12 +13,13 @@ export function LabLayout({ lab }: { lab: Lab }) {
         ))}
       </nav>
       <section className="workspace">
-        <small>预留入口 · 计划开放于 Phase {lab.phase}</small>
+        {lab.id !== 'hydro' && <small>预留入口 · 计划开放于 Phase {lab.phase}</small>}
         <h1 id="lab-title" tabIndex={-1}>{lab.name}</h1>
-        <p>{lab.goal}</p>
-        <h2>学习主题</h2>
-        <ul>{lab.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
-        {lab.id === 'hydro' && <ControlsPreview />}
+        {lab.id === 'hydro' ? <HydroLab /> : <>
+          <p>{lab.goal}</p>
+          <h2>学习主题</h2>
+          <ul>{lab.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
+        </>}
       </section>
     </>
   );

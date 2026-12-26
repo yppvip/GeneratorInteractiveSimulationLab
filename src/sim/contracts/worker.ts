@@ -1,5 +1,12 @@
 import type { SimulationStatus } from './lifecycle';
 import type { ModelFrame, ModelInputs, RunIdentity } from './model';
+import type { ParameterInputs } from './parameters';
+
+export interface SimulationScene {
+  readonly modelId: string;
+  readonly modelVersion: string;
+  readonly inputs?: Partial<ParameterInputs>;
+}
 
 export type SimulationAction =
   | { readonly type: 'play' | 'pause' | 'step' | 'reset' }
@@ -8,7 +15,7 @@ export type SimulationAction =
   | { readonly type: 'schedule'; readonly patch: ModelInputs; readonly targetTick?: number };
 
 export type WorkerCommand = RunIdentity & { readonly seq: number } & (
-  | { readonly type: 'init'; readonly hidden: boolean }
+  | { readonly type: 'init'; readonly hidden: boolean; readonly scene?: SimulationScene }
   | SimulationAction
 );
 

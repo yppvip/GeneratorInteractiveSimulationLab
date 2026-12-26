@@ -49,15 +49,14 @@ test('参数键盘编辑、校验、取消、提交及复位', async ({ page }) 
   const head = page.getByRole('spinbutton', { name: '净水头' });
   const gate = page.getByRole('spinbutton', { name: '导叶目标' });
   const metrics = page.getByRole('region', { name: '读数', exact: true });
-  const headMetric = metrics.getByText('净水头（示例给定）').locator('..');
+  const headMetric = metrics.getByText('有效水头').locator('..');
   const flowMetric = metrics.getByText('流量', { exact: true }).locator('..');
   const reset = page.getByRole('button', { name: '复位' });
   await expect(head).toHaveValue('45');
   await expect(head).toHaveAccessibleDescription('范围 0～80 m');
   await expect(headMetric).toContainText('45.000');
-  await expect(flowMetric).toContainText('—');
+  await expect(flowMetric).toContainText('17.500');
   await expect(flowMetric).toContainText('m³/s');
-  await expect(flowMetric).toContainText('待水力模型接入');
   await head.focus();
   await page.keyboard.press('Control+a');
   await page.keyboard.type('90');
