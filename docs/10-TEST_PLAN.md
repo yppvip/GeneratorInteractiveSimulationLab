@@ -282,6 +282,22 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 243/243、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项通过，含离线冷启动。
 
+## P05-T01 同步机和 RLC 负载求解
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/sync-load.test.ts`，8 项通过。
+
+取 E=1∠0 pu，Ra=0.02 pu、Xs=1.2 pu、R=1.6 pu，额定频率下电抗幅值 0.4 pu。Python 复数独立复算如下。
+
+| 支路 | I (pu) | Vt (pu) | P (pu) | Q (pu) |
+| --- | --- | --- | ---: | ---: |
+| R | 0.398583−j0.295247 | 0.637733−j0.472394 | 0.393662 | 0 |
+| RL | 0.312476−j0.308618 | 0.623409−j0.368799 | 0.308618 | 0.077155 |
+| RC | 0.496263−j0.245068 | 0.695993−j0.590614 | 0.490136 | −0.122534 |
+
+复数 KVL 残差小于 10⁻⁸ pu，内部有功与机端有功之差等于铜损。开路时保留任意相角的 E，电流为零。验证非额定频率、电容下限、零阻抗短路拒绝和分母阈值。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 251/251、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项通过，负载相量在 Node 中验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
