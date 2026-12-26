@@ -370,6 +370,14 @@ TC-OFF 在含中文与空格的 SoftEnv 独立目录复制 dist 和静态服务�
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 293/293、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 54/54 通过。Chrome 和 Edge 各 27 项通过，功角与转速轨迹在 Node 中验证。
 
+## P06-T04 凸极双反应模型
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test`，其中 `tests/unit/salient-pole.test.ts` 7 项通过。
+
+E=1.1 pu、Vg=1 pu、δ=30°、Xd=1.6 pu、Xq=0.9 pu、Xg=0.1 pu。Python 独立复算 P=0.5018287596026785 pu、Qg=−0.1308070916688926 pu、Qt=−0.10391283174936891 pu。55 Hz、等轴电抗 1.2 pu 下四个功角的电流、有功和刚度与无阻圆转子一致。验证正刚度平衡、越域和非零电阻拒绝。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 300/300、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 54/54 通过。Chrome 和 Edge 各 27 项通过，凸极模型在 Node 验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
