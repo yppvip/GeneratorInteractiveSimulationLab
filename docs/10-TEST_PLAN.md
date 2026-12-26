@@ -262,6 +262,16 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 233/233、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 34/34 通过。Chrome 和 Edge 各 17 项通过。励磁计算在 Node 中验收。
 
+## P04-T03 三相感应 EMF
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/open-circuit.test.ts`，10 项通过。
+
+默认 12 对极、250 rpm、100 A 时内部电动势为 1∠0 pu。Python 独立复算得相 RMS 3637.306695894642 V，相峰值 5143.928459844675 V。50 Hz 单周期 20 ms 取 360 点，A、B、C 峰值分别位于第 0、120、240 个采样点。三相和绝对值小于 10⁻¹⁰ V，有效值误差小于 0.1%。
+
+零转速或零励磁时三相电压严格归零。开路电流和功率为零，功率因数及电压电流相位差为空。边界调速不改变当前机械角，复位恢复额定电压。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 243/243、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 34/34 通过。Chrome 和 Edge 各 17 项通过。空载模型通过 Node 引擎验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
