@@ -362,6 +362,14 @@ TC-OFF 在含中文与空格的 SoftEnv 独立目录复制 dist 和静态服务�
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 287/287、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 54/54 通过。Chrome 和 Edge 各 27 项通过，电网端口在 Node 中验收。
 
+## P06-T03 圆转子并网功角和平衡
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/integration/grid-balance.test.ts`，6 项通过。
+
+默认母线 1 pu、50 Hz，E=1.1 pu、Pm=0.40 pu。Python 独立解析复算 δ=0.4887240164732304 rad，刚度 0.7530304564545661 pu/rad。55 Hz 工况初速 1.1 pu，阻尼功率 0.055 pu，电磁功率 0.345 pu。2 ms 步长、D=3、0.02 rad 初始功角扰动下，20 s 后转速回到 1 pu，偏差小于 5×10⁻⁶ pu。不可行轴功率、无励磁、零刚度极限及失步诊断均通过。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 293/293、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 54/54 通过。Chrome 和 Edge 各 27 项通过，功角与转速轨迹在 Node 中验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
