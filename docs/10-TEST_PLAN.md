@@ -212,6 +212,16 @@ M01 L1 采用 `u=u_cmd`、`Ht=Hn`、`q=u√(Hn/Hb)`、`Q=Qb·q`、`Ph=ρgHtQ/10�
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 170/170、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 26/26 通过。Chrome 和 Edge 各 13 项通过，页面回归覆盖现有入口，水力计算在 Node 中验证。
 
+## P03-T02 效率、轴功率与转矩
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/turbine.test.ts`，19 项通过。
+
+输入 M01 的 7.725375 MW，效率 0.90，额定转速 250 rpm。Python 独立复算得角速度 26.17993878 rad/s，轴功率 6952837.5 W，转矩 265578.829593527 N·m，损失 772537.5 W。与 TC-M02 的参考值差分别小于 1 W 和 1 N·m。
+
+在效率 0.50、0.90、0.95 下验证功率守恒及非默认极对数换算。0.50 pu 时转矩为额定转速下的两倍。零水力输入在额定转速下输出零。低于 0.50 pu、停转、越过 M05 上限及非有限转速均拒绝，停转且零功率时同样拒绝。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 189/189、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 26/26 通过。Chrome 和 Edge 各 13 项通过。M02 代数解在 Node 中验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
