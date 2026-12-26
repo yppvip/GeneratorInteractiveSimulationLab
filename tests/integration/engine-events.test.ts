@@ -1,60 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { type ModelDescriptor, type ModelInputs, type PlannedEvent } from '../../src/sim/contracts/model';
-import { ModelRegistry, SimulationEngine, type EngineOptions } from '../../src/sim/core/engine';
-
-const omegaBase = 2 * Math.PI * 50 / 12;
-const initialAngle = Math.PI / 24;
-
-// M05 fixture with a synthetic switch interlock for checking ordered boundary commands.
-const rotor: ModelDescriptor = {
-  id: 'rotor-mock',
-  version: '1',
-  level: 'L3',
-  capabilities: ['shaft', 'switch'],
-  parameters: ['inertiaConstant', 'demoDriveTorque', 'demoCounterTorque', 'breakerCommand', 'connectionMode'],
-  channels: ['rotorAngle', 'rotorSpeedPu', 'kineticEnergy', 'breakerClosed'],
-  initialize: () => ({ ok: true, state: [initialAngle, 1], discrete: { closed: false } }),
-  evaluate: (_time, state, { inputs }) => {
-    const net = inputs.demoDriveTorque! - inputs.demoCounterTorque!;
-    return {
-      ok: true,
-      derivatives: [omegaBase * state[1], net / (2 * inputs.inertiaConstant!)],
-      algebraic: { net, energy: 10 * inputs.inertiaConstant! * state[1] ** 2 },
-    };
-  },
-  handleEvent: (event, checkpoint) => {
-    const request = event.patch.breakerCommand;
-    if (request === 'close' && Number(checkpoint.algebraic.net) > 0.1) {
-      return { ok: false, reason: '模拟联锁拒绝闭合' };
-    }
-    return request && request !== 'none'
-      ? { ok: true, discrete: { closed: request === 'close' } }
-      : { ok: true };
-  },
-  observe: point => ({
-    ok: true,
-    data: {
-      rotorAngle: point.state[0],
-      rotorSpeedPu: point.state[1],
-      kineticEnergy: Number(point.algebraic.energy),
-      breakerClosed: point.context.discrete.closed === true,
-    },
-  }),
-};
-
-function setup(overrides: Partial<ModelDescriptor> = {}, options: Partial<EngineOptions> = {}) {
-  const registry = new ModelRegistry();
-  const model = { ...rotor, ...overrides };
-  registry.register(model);
-  const engine = new SimulationEngine(registry, {
-    modelId: model.id, modelVersion: model.version, runId: 'run-a', now: () => 0, ...options,
-  });
-  return engine;
-}
-
-function event(engine: SimulationEngine, targetTick: number, seq: number, patch: ModelInputs): PlannedEvent {
-  return { ...engine.identity, targetTick, seq, patch };
-}
+import { ModelRegistry } from '../../src/sim/core/engine';
+import { event, initialAngle, omegaBase, rotor, setup } from '../fixtures/rotor';
 
 describe('模型注册、初始化及只读快照', () => {
   test('以 ID 和版本注册模型，拒绝重复注册和重复通道', () => {

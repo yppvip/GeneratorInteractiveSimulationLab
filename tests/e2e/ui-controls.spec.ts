@@ -22,12 +22,13 @@ test('使用键盘调用公共仿真工具栏操作', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(play).toBeFocused();
   await expect(status).toHaveText('已暂停');
+  const paused = Number((await toolbar.locator('.toolbar-time').innerText()).split(' ')[2]);
   await page.keyboard.press('Tab');
   await expect(step).toBeFocused();
   await page.keyboard.press('Space');
-  await expect(toolbar.getByText('t = 0.002 s')).toBeVisible();
+  await expect(toolbar.getByText(`t = ${(paused + 0.002).toFixed(3)} s`)).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(toolbar.getByText('t = 0.004 s')).toBeVisible();
+  await expect(toolbar.getByText(`t = ${(paused + 0.004).toFixed(3)} s`)).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(reset).toBeFocused();
   await page.keyboard.press('Tab');

@@ -232,8 +232,10 @@ test('阻断外网后冷启动独立构建、打开深链接并操作公共控�
   await toolbar.getByRole('button', { name: '播放' }).click();
   await expect(toolbar.getByRole('status')).toHaveText('运行中');
   await toolbar.getByRole('button', { name: '暂停' }).click();
+  await expect(toolbar.getByRole('status')).toHaveText('已暂停');
+  const paused = Number((await toolbar.locator('.toolbar-time').innerText()).split(' ')[2]);
   await toolbar.getByRole('button', { name: '单步' }).click();
-  await expect(toolbar.getByText('t = 0.002 s')).toBeVisible();
+  await expect(toolbar.getByText(`t = ${(paused + 0.002).toFixed(3)} s`)).toBeVisible();
   await toolbar.getByRole('button', { name: '复位' }).click();
   await expect(head).toHaveValue('45');
   await expect(toolbar.getByText('t = 0.000 s')).toBeVisible();

@@ -2,7 +2,7 @@
 
 版本 v0.1。共有 61 项任务。每项都对应一个独立执行和验证会话。任务卡所列前置为硬依赖，任务内的步骤按序执行。用户可授权整阶段，届时也按依赖逐项验收。阶段终点和必须串行、可并行、可选工作见 [08 执行方案](08-IMPLEMENTATION_PLAN.md)。
 
-Phase 00、Phase 01 及 P02-T01 至 P02-T04 已完成。下一项 P02-T05 及其余任务均为待执行。
+Phase 00、Phase 01 及 Phase 02 已完成。下一项 P03-T01 及其余任务均为待执行。
 预计文件路径用来定位变更范围，实际命名若有同等职责可在当次报告中同步。任务涉及的公式详见 [04 物理模型](04-PHYSICAL_MODELS.md)，TC 用例见 [10 测试与验收](10-TEST_PLAN.md)。
 
 ## 完整任务级依赖
@@ -516,35 +516,37 @@ flowchart LR
 
 ### P02-T05 历史、事件日志与重置
 
-- **所属阶段** Phase 02　**优先级** P0　**复杂度** 中　**任务状态** 待执行
+- **所属阶段** Phase 02　**优先级** P0　**复杂度** 中　**任务状态** 已完成
 - **前置任务** P02-T04
 - **任务目标** 保持有界历史和可复验命令记录。
 - **输入条件** 引擎的快照及 tick。
 - **实现内容** 仿真时间采样、环形历史、关键帧、截断和 reset。
 - **技术方案** 固定仿真时间采样和环形缓冲。
-- **涉及文件** `src/sim/core/history.ts`、`tests/unit/history.test.ts`。
+- **涉及文件** `src/sim/core/history.ts`、`src/sim/core/engine.ts`、`tests/unit/history.test.ts`、`tests/fixtures/rotor.ts`、`tests/integration/engine-events.test.ts`。
 - **物理模型** E16。
 - **实现步骤** 采样 → 插入事件前后快照 → 编写截断与 reset 测试。
 - **测试方法** TC-E02 重放子集。
 - **验收标准** 采样频率 10Hz；常规历史及事件分别限制 6000/1000 条。
 - **交付物** 环形历史和诊断记录。
 - **风险说明** 事件边界用 seq 防止覆盖。
+- **验收记录** 2026-12-26，P02-T04 前置已确认。10 Hz 采样、6000/1000 条独立截断、首尾 tick、同 tick 顺序、失败回滚和复位隔离通过。TC-E02 在 1 ms 和 2 ms 下重放历史及终点帧逐项一致。131 项单测、16 项集成测试、20 项双浏览器回归、静态检查及构建通过。详见 [测试记录](10-TEST_PLAN.md#p02-t05-历史事件日志与重置)。
 
 ### P02-T06 Worker、状态桥接与运行 demo
 
-- **所属阶段** Phase 02　**优先级** P0　**复杂度** 高　**任务状态** 待执行
+- **所属阶段** Phase 02　**优先级** P0　**复杂度** 高　**任务状态** 已完成
 - **前置任务** P02-T04、P02-T05、P01-T05
 - **任务目标** 用浏览器让固定步引擎正常服务于视图。
 - **输入条件** 模型运行协议和公共工具栏。
 - **实现内容** Worker 消息协议、快照订阅、过期消息过滤和浏览器操作工具栏。
 - **技术方案** Worker 实例、消息代际、外部只读 store。
-- **涉及文件** `src/sim/worker/simulation.worker.ts`、`src/application/simBridge.ts`、`src/application/snapshotStore.ts`、`tests/e2e/sim-demo.spec.ts`。
+- **涉及文件** `src/sim/contracts/worker.ts`、`src/sim/worker/`、`src/application/simBridge.ts`、`src/application/snapshotStore.ts`、`src/labs/ControlsPreview.tsx`、`src/ui/SimulationToolbar.tsx`、`tests/integration/sim-bridge.test.ts`、`tests/e2e/sim-demo.spec.ts`。
 - **物理模型** TC-E02 恒扭矩示范 mock。
 - **实现步骤** 接入 Worker → 发布快照 → 绑定控件 → 作过期消息试验。
 - **测试方法** TC-E02/TC-UI02 调度子集。
 - **验收标准** 运行、重置、隐藏窗暂停均正确，旧消息不串入。
 - **交付物** 仿真引擎 demo 和集成测试。
 - **风险说明** 传输性能先在 20Hz 限频下核查。
+- **验收记录** 2026-12-26，P02-T04、P02-T05、P01-T05 前置已确认。TC-E02/TC-UI02 调度子集通过。人工墙钟下运行快照 20 Hz，命令顺序、复位隔离、隐藏事件暂停及恢复后手动播放通过。131 项单测、23 项集成测试、26 项双浏览器回归、静态检查及构建通过。详见 [测试记录](10-TEST_PLAN.md#p02-t06-worker状态桥接与运行-demo)。
 
 
 ## Phase 03 · 水轮机及机械系统

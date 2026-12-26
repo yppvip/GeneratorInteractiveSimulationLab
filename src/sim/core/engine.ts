@@ -7,7 +7,8 @@ import {
 import {
   parameterDefaults, parameterSchema, validateParameters, type ParameterInputs, type ParameterKey,
 } from '../contracts/parameters';
-import { SimulationClock, type ClockCommandResult, type TickInterval } from './clock';
+import { SimulationClock, type ClockCommandResult, type ClockSnapshot, type TickInterval } from './clock';
+import { SimulationHistory } from './history';
 import { integrateStep, type ContinuousEvent, type IntegrationFailure, type LocatedEvent } from './integrator';
 
 function isModelInput(key: ParameterKey): boolean {
@@ -64,7 +65,7 @@ export interface EngineCommit {
 }
 
 type TransactionResult = ModelResult<{ readonly commit: EngineCommit }>;
-type Diagnostic = Pick<IntegrationFailure, 'reason' | 'time' | 'stage' | 'eventId'> & {
+export type EngineDiagnostic = Pick<IntegrationFailure, 'reason' | 'time' | 'stage' | 'eventId'> & {
   readonly code: string;
   readonly seq?: number;
 };
@@ -149,7 +150,7 @@ function limitAdapter(limit: NonNullable<ModelDescriptor['limits']>[number]): Co
   };
 }
 
-/** One engine owns one run. Per-call commits are returned to the caller without retaining history. */
+/** One engine owns one run and its bounded history. */
 export class SimulationEngine {
   private readonly clock: SimulationClock;
   private readonly model: ModelDescriptor;
@@ -159,7 +160,8 @@ export class SimulationEngine {
   private readonly limits: readonly ContinuousEvent<ModelContext, AlgebraicValues>[];
   private generation = 0;
   private frame: ModelFrame | null = null;
-  private diagnostic: Diagnostic | null = null;
+  private diagnostic: EngineDiagnostic | null = null;
+  private recorder: SimulationHistory;
   private queue: PlannedEvent[] = [];
   private lastBoundarySeq = -1;
   private busy = false;
@@ -182,6 +184,7 @@ export class SimulationEngine {
       stepMs: timing.ok ? timing.values.simulationStep : undefined,
       playbackSpeed: timing.ok ? timing.values.playbackSpeed : undefined,
     });
+    this.recorder = new SimulationHistory(this.identity, this.clock.stepMs);
     this.initialize();
   }
 
@@ -200,9 +203,16 @@ export class SimulationEngine {
     });
   }
 
+  get history() {
+    return this.recorder.snapshot;
+  }
+
   play(): ClockCommandResult {
     if (this.busy) return { accepted: false, reason: '事务执行期间不可播放。' };
-    return this.clock.play();
+    const previous = this.clock.snapshot.reasonCode;
+    const result = this.clock.play();
+    if (!result.accepted) this.recordClockDiagnostic(previous);
+    return result;
   }
 
   pause(): ClockCommandResult {
@@ -216,7 +226,10 @@ export class SimulationEngine {
 
   setPlaybackSpeed(speed: number): ClockCommandResult {
     if (this.busy) return { accepted: false, reason: '事务执行期间不可改变倍率。' };
-    return this.clock.setPlaybackSpeed(speed);
+    const previous = this.clock.snapshot.reasonCode;
+    const result = this.clock.setPlaybackSpeed(speed);
+    if (!result.accepted) this.recordClockDiagnostic(previous);
+    return result;
   }
 
   reset(): ClockCommandResult {
@@ -224,6 +237,7 @@ export class SimulationEngine {
     const result = this.clock.reset();
     if (!result.accepted) return result;
     this.generation++;
+    this.recorder = new SimulationHistory(this.identity, this.clock.stepMs);
     this.frame = null;
     this.diagnostic = null;
     this.queue = [];
@@ -275,8 +289,22 @@ export class SimulationEngine {
 
   advanceBatch() {
     const commits: EngineCommit[] = [];
+    const previous = this.clock.snapshot.reasonCode;
     const result = this.clock.advanceBatch(interval => this.advance(interval, commits));
+    if (result.advancedTicks === 0) this.recordClockDiagnostic(previous);
     return { ...result, commits: Object.freeze(commits) };
+  }
+
+  private recordClockDiagnostic(previous: ClockSnapshot['reasonCode']): void {
+    const { tick, simulatedTime, reasonCode, reason } = this.clock.snapshot;
+    if (reasonCode === previous) return;
+    if (reasonCode !== 'clock-invalid' && reasonCode !== 'wall-lag') return;
+    this.recorder.recordDiagnostic(tick, Object.freeze({ code: reasonCode, time: simulatedTime, reason }));
+  }
+
+  private fail(diagnostic: EngineDiagnostic): void {
+    this.diagnostic = Object.freeze(diagnostic);
+    this.recorder.recordDiagnostic(this.clock.snapshot.tick, this.diagnostic);
   }
 
   private initialize(): ClockCommandResult {
@@ -287,10 +315,11 @@ export class SimulationEngine {
       const context = Object.freeze({ inputs, discrete: discreteState(initial.discrete ?? {}) });
       const point = this.solve(0, vector(initial.state), context);
       this.frame = this.observe(0, point);
+      this.recorder.sample(this.frame);
       return this.clock.completeInitialization();
     } catch (error) {
       const reason = reasonOf(error);
-      this.diagnostic = Object.freeze({ code: 'initialization-failed', time: 0, reason });
+      this.fail({ code: 'initialization-failed', time: 0, reason });
       this.clock.failInitialization(reason);
       return { accepted: false, reason };
     }
@@ -374,7 +403,7 @@ export class SimulationEngine {
           events: this.limits,
         });
         if (!result.ok) {
-          this.diagnostic = Object.freeze(result);
+          this.fail(result);
           return result;
         }
         candidate = this.observe(interval.nextTick, result.point);
@@ -386,10 +415,11 @@ export class SimulationEngine {
       this.frame = candidate;
       this.queue.splice(0, commands.length);
       this.lastBoundarySeq = interval ? -1 : commands.at(-1)?.event.seq ?? this.lastBoundarySeq;
+      this.recorder.record(commit);
       return { ok: true, commit };
     } catch (error) {
       const reason = reasonOf(error);
-      this.diagnostic = Object.freeze({
+      this.fail({
         code: 'evaluation-failed', time: activeEvent ? candidate.point.time : interval?.nextSimulatedTime ?? candidate.point.time,
         reason, ...(activeEvent && { seq: activeEvent.seq }),
       });

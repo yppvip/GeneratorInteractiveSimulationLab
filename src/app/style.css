@@ -107,6 +107,7 @@ small span { color: #007b72; }
 .simulation-toolbar .toolbar-play { background: #007b72; border-color: #007b72; color: white; }
 .simulation-toolbar .toolbar-play:hover { background: #005f59; color: white; }
 .simulation-toolbar button:disabled,
+.simulation-toolbar button[aria-disabled="true"],
 .simulation-toolbar select:disabled,
 .parameter-field input:disabled {
   color: #697e88;
@@ -127,6 +128,7 @@ small span { color: #007b72; }
 .toolbar-readout .toolbar-status { color: #006f68; font-weight: 600; }
 .toolbar-readout .toolbar-time { font-variant-numeric: tabular-nums; color: #506676; }
 .preview-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.preview-panels + .preview-panels { margin-top: 16px; }
 .control-panel { border: 1px solid #dee7eb; border-radius: 12px; padding: 18px; }
 .control-panel h3 { font-size: 16px; margin: 0 0 14px; }
 .parameter-field + .parameter-field { margin-top: 16px; }

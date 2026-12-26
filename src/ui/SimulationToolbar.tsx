@@ -6,6 +6,7 @@ interface SimulationToolbarProps {
   status: SimulationStatus;
   simulatedTime: number | null;
   playbackSpeed: number;
+  resetting?: boolean;
   onPlay: () => void;
   onPause: () => void;
   onStep: () => void;
@@ -24,7 +25,7 @@ const statusLabels: Record<SimulationStatus, string> = {
 const playbackSpeeds = [0.25, 0.5, 1, 2];
 
 export function SimulationToolbar({
-  status, simulatedTime, playbackSpeed, onPlay, onPause, onStep, onReset, onSpeedChange,
+  status, simulatedTime, playbackSpeed, resetting, onPlay, onPause, onStep, onReset, onSpeedChange,
 }: SimulationToolbarProps) {
   const running = status === 'running';
   const unavailable = status === 'loading' || status === 'faulted';
@@ -38,7 +39,12 @@ export function SimulationToolbar({
         {running ? '暂停' : '播放'}
       </button>
       <button type="button" disabled={running || unavailable} onClick={onStep}>单步</button>
-      <button type="button" disabled={status === 'loading'} onClick={onReset}>复位</button>
+      <button
+        type="button"
+        disabled={status === 'loading' && !resetting}
+        aria-disabled={resetting || undefined}
+        onClick={resetting ? undefined : onReset}
+      >复位</button>
       <label className="playback-speed">
         播放倍率
         <select
