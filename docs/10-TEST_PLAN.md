@@ -244,6 +244,16 @@ M05 初角 π/24，初速 1 pu，Hj=3 s，Sb=10 MVA，D=0，驱动和反转矩�
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 200/200、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 34/34 通过。Chrome 和 Edge 各 17 项通过，含独立离线构建。
 
+## P04-T01 极对数与频率、相角换算
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/sync-kinematics.test.ts`，17 项通过。
+
+Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 0.1308996938995747 rad。4 对极、60 Hz 重建场景后得到 900 rpm、初角 π/8。1、40 对极在 50 Hz 下分别对应 3000、75 rpm。同一 250 rpm 下改为 6 对极得到 25 Hz。
+
+机械角在初角基础上转动 5 圈再加 π/36，参考相位为 120π+π/3，显示相位为 π/3。零转速、两倍额定转速、结构参数步进拒绝、非整数极对数及非有限输入均通过。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 217/217、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 34/34 通过。Chrome 和 Edge 各 17 项通过，页面回归覆盖现有水力工作台。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
