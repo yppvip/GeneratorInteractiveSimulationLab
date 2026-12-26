@@ -438,6 +438,18 @@ Ta=0.10 s、Te=0.20 s，机端电压从 1 降至 0.8 pu，手动场电流从 100
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 353/353、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 62/62 通过。Chrome 和 Edge 各 31 项通过。AVR 在独立模型、引擎和恒速网络反馈中核验，动态控制面板在 P07-T06 接入。
 
+## P07-T05 动态控制轨迹集成和基准
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test`，其中 `tests/integration/closed-loop.test.ts` 9 项通过。独立基准见 `tests/fixtures/dynamics/benchmarks.ts`。
+
+采用八维状态 θm、ωpu、q、u、z、yf、vmeas、ifpu。每个 RK4 子阶段按当前状态重解水柱、轴功率、励磁、网络、转子和控制器，检查轴功率减电磁功率与阻尼功率后的残差。默认额定孤网开度 0.4012864843，PID＋AVR 平衡运行 60 s，30000 tick 后频率 50 Hz，机械角 1570.927226488 rad。
+
+TC-D01 在 1 s 将 R 从 1.6 降至 1.2 pu。独立 Python RK4 以 1 ms 复算基准，2 ms 与 1 ms 对比 30 s 峰值、稳态和 301 个采样点。手动末频 49.028917 Hz。PID＋AVR 在 4.65 s 达 47.803955 Hz，30 s 为 50.000001 Hz，导叶峰值 0.546728，场电流峰值 116.222285 A。调差对照 Tw=0.50 s、Rgov=0.08，谷值 49.221420 Hz，末频 49.546370 Hz，静差 −0.453630 Hz，末 3 s 极差约 0.000056 Hz。默认长水柱高增益调差对照末 3 s 频率极差约 9.87 Hz，限位事件有记录。
+
+TC-D02 并网开度 0.4、Tw=0.5 s、Rgov=0.10、Tg=2 s、Ka=1、D=3，初始功角 0.540339 rad。1 s 叠加 0.05 pu 轴转矩后，功角峰值 0.683467 rad、30 s 频率 49.998903 Hz、母线有功 4.427861 MW。过载叠加 1.5 pu，两档均于 1.1703359375 s 失步，与独立 10 µs 步长复算相差约 0.84 µs。无阻尼甩负荷超速诊断时差 0.5 ms。两种保护均保留最后有效帧。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 362/362、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 62/62 通过。Chrome 和 Edge 各 31 项通过。闭环轨迹由 Node 引擎验证，动态面板在 P07-T06 接入。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

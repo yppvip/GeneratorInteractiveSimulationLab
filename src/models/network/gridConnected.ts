@@ -10,6 +10,8 @@ import { measureGenerator } from './measurements';
 export type GridMachine = Partial<GridInputs & RoundRotorInputs> & {
   readonly emfPu: number;
   readonly mechanicalPowerPu: number;
+  readonly basePower?: number;
+  readonly baseLineVoltage?: number;
   readonly damping?: number;
   readonly inertiaConstant?: number;
   readonly polePairs?: number;
@@ -23,13 +25,17 @@ function configuration(input: GridMachine) {
     inertiaConstant = defaultBaseParameters.inertiaConstant,
     polePairs = defaultBaseParameters.polePairs,
     baseFrequency = defaultBaseParameters.baseFrequency,
+    basePower = defaultBaseParameters.basePower,
+    baseLineVoltage = defaultBaseParameters.baseLineVoltage,
   } = input;
-  const checked = validateParameters({ statorResistance, synchronousReactance, damping, inertiaConstant, polePairs, baseFrequency });
+  const checked = validateParameters({
+    statorResistance, synchronousReactance, damping, inertiaConstant, polePairs, baseFrequency, basePower, baseLineVoltage,
+  });
   if (!checked.ok) throw new RangeError(checked.errors.map(error => error.key + ' ' + error.reason).join(' '));
   if (!Number.isFinite(input.emfPu) || input.emfPu < 0 || !Number.isFinite(input.mechanicalPowerPu)) {
     throw new RangeError('内部电动势须非负，轴功率和电动势须有限。');
   }
-  const base = { ...defaultBaseParameters, inertiaConstant, polePairs, baseFrequency };
+  const base = { inertiaConstant, polePairs, baseFrequency, basePower, baseLineVoltage };
   return { ...input, statorResistance, synchronousReactance, damping, base };
 }
 
