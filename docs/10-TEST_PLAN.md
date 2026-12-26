@@ -196,6 +196,14 @@ M05 模拟工况取 `Hj=3 s`、`D=0`、初速 1 pu、初角 π/24。tick 0 乱�
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 154/154（131 项单测、23 项集成测试）和 `pnpm.cmd build` 通过。生产包包含独立 Worker 脚本，Vite 报告 37.33 kB。Chrome 和 Edge 各 13 项通过，含独立离线产物冷启动。测试使用空闲的 127.0.0.1:4174，结束后服务退出。临时输出在 SoftEnv，使用已批准的执行环境读取现有 pnpm 硬链接并启动浏览器。
 
+## P03-T01 水头、流量和水力功率
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/hydraulics.test.ts`，16 项通过。
+
+M01 L1 采用 `u=u_cmd`、`Ht=Hn`、`q=u√(Hn/Hb)`、`Q=Qb·q`、`Ph=ρgHtQ/10⁶`（MW）。Python Decimal 独立复算，取 ρ=1000 kg/m³、g=9.81 m/s²、Hb=45 m、Qb=25 m³/s。\n\n| Hn (m) | u | Ht (m) | Q (m³/s) | Ph (W) |\n| ---: | ---: | ---: | ---: | ---: |\n| 45 | 0.70 | 45 | 17.5 | 7725375 |\n| 0 | 0.70 | 0 | 0 | 0 |\n| 45 | 0 | 45 | 0 | 0 |\n\n同时核对自定义基准、最大相对流量 4 pu、四倍水头对应两倍流量和八倍功率，以及越界与非有限输入拒绝。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 170/170、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 26/26 通过。Chrome 和 Edge 各 13 项通过，页面回归覆盖现有入口，水力计算在 Node 中验证。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
