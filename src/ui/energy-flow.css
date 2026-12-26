@@ -1,0 +1,28 @@
+.energy-flow { margin-top: 16px; min-width: 0; }
+.workspace .energy-flow h2, .workspace .section-view h2 { font-size: 17px; margin: 0 0 12px; }
+.energy-flow li span { font: inherit; }
+.energy-flow ul { padding: 0; margin: 0; list-style: none; }
+.energy-flow li {
+  display: grid;
+  grid-template-columns: 5em minmax(26px, 1fr) 5em max-content;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+  color: #006e67;
+}
+.energy-flow li svg { width: 100%; max-width: 120px; justify-self: center; }
+.energy-flow .energy-main { font-weight: 600; border-top: 1px solid #dee7eb; }
+.energy-flow .energy-branch { color: #8a5016; }
+.energy-flow [data-flow="reactive"] { color: #415fb3; }
+.energy-flow [data-direction="0"] { color: #677c87; }
+.energy-flow [data-direction="0"] svg { opacity: .45; }
+.energy-flow .energy-value { font-variant-numeric: tabular-nums; text-align: right; }
+.energy-flow p { font-size: 14px; margin: 12px 0 0; color: #506676; }
+@media (max-width: 480px) {
+  .energy-flow li { grid-template-columns: 4em minmax(24px, 1fr) 4em max-content; gap: 4px; font-size: 13px; }
+  .energy-flow, .section-view { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .energy-pulse { display: none; }
+}

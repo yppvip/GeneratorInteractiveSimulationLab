@@ -1,0 +1,27 @@
+.machine-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.machine-views .energy-flow { margin-top: 0; }
+.section-parts { display: flex; flex-wrap: wrap; gap: 6px; }
+.section-parts button { padding: 6px 12px; font-size: 14px; border-radius: 6px; background: #eef4f6; }
+.section-parts button[aria-pressed="true"] { background: #d8f2eb; color: #00695f; font-weight: 600; }
+.section-diagrams { display: flex; max-width: 490px; margin: 12px auto; }
+.section-view svg { width: 50%; display: block; }
+.section-view text { font-weight: 600; font-variant-numeric: tabular-nums; }
+.section-labels { fill: #365a6b; font-size: 15px; }
+.section-reading { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.runner-static { display: none; }
+@media (max-width: 900px) {
+  .machine-views { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .section-diagrams { flex-direction: column; max-width: 240px; }
+  .section-view svg { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-water, .shaft-mark, .runner-blades { display: none; }
+  .runner-static { display: inline; }
+}

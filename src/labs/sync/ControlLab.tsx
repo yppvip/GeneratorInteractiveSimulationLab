@@ -5,6 +5,8 @@ import type { ModelFrame, ModelInputs } from '../../sim/contracts/model';
 import { parameterSchema, type ParameterInputs } from '../../sim/contracts/parameters';
 import type { SimulationScene } from '../../sim/contracts/worker';
 import { LabToolbar } from '../../ui/LabToolbar';
+import { EnergyFlow } from '../../ui/EnergyFlow';
+import { SectionView } from '../hydro/SectionView';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { TrendPanel } from '../../ui/charts/TrendPanel';
@@ -155,6 +157,10 @@ function DynamicWorkbench({ preset }: { preset: Preset }) {
         <div className="lab-grid control-grid" key={runKey}>
           <ControlSettings frame={frame} disabled={disabled} schedule={schedule} />
           <ControlReadings frame={frame} faulted={status === 'faulted'} />
+        </div>
+        <div className="machine-views" key={runKey + '-views'}>
+          <SectionView frame={frame} />
+          <EnergyFlow frame={frame} />
         </div>
       </>}
       <TrendPanel simulation={simulation} modelId={scene.modelId} />

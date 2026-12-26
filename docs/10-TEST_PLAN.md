@@ -472,6 +472,16 @@ TC-PERF 子集使用 Windows x64、Intel Core i5-9400F、6 逻辑核、约 16 Gi
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 363/363、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 88/88 通过。Chrome 和 Edge 各 44 项通过，趋势专项每个浏览器 7 项。
 
+## P08-T02 剖面、动态磁场和能量流
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test:e2e`，其中 `tests/e2e/energy-view.spec.ts` 每个浏览器 6 项通过。
+
+水力台默认水力功率 7.725375 MW、可用轴功率 6.9528375 MW、水力损失 0.7725375 MW。零水头和关导叶时三路均无流动标记。孤网手动初始轴功率 3.985828 MW、机端有功 3.936620 MW、铜损 0.049208 MW。负荷阶跃时转子动能变化率 −0.180269 MW，甩负荷后电磁功率、铜损及机端有功和无功均归零。并网附加转矩 0.05 pu 在额定转速提供 0.5 MW，水力损失保持 0.44145 MW，机端无功 −0.987937 Mvar 反向交换。以未舍入功率核对水轮、主轴和定子三处平衡，误差小于 10⁻¹⁰ MW。
+
+TC-UI02 核对导叶、转轮、主轴和磁场聚焦，单步、倍速、暂停和复位后读数、磁极和能量流同 tick。空载 50 A 时磁力线透明度系数为 0.5，零励磁消隐。减弱动画保留读数和静态箭头。检查 1280、768、360 px 布局及窄屏读数宽度。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 363/363、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 100/100 通过。Chrome 和 Edge 各 50 项通过。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

@@ -6,6 +6,7 @@ import type { ModelInputs } from '../../sim/contracts/model';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { LabToolbar } from '../../ui/LabToolbar';
+import { EnergyFlow } from '../../ui/EnergyFlow';
 import { TrendPanel } from '../../ui/charts/TrendPanel';
 import presets from '../../presets/hydro.json';
 import { TurbineScene } from './TurbineScene';
@@ -89,6 +90,7 @@ export function HydroLab() {
           </>}
         </section>
       </div>
+      {hydraulic && frame && <EnergyFlow frame={frame} />}
       <TrendPanel simulation={simulation} modelId={scene.modelId} />
     </section>
   );

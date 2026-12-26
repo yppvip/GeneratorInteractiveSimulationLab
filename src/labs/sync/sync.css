@@ -38,4 +38,5 @@
 .magnetic-scene text { font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .magnetic-rotor { transform: none; }
+  .winding-phase { opacity: 1; }
 }
