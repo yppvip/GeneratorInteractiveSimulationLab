@@ -414,6 +414,18 @@ Hn=Hb=45 m、Tw=1.5 s、Qb=25 m³/s，tick 0 开度从 0.70 增至 0.71。阶跃
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 327/327、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 62/62 通过。Chrome 和 Edge 各 31 项通过。真实 Worker 并网过载后显示失步诊断，同期表和机端仪表保留同一 tick，复位恢复开路。
 
+## P07-T03 GOV 调差、伺服与 PID
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test`，其中 `tests/unit/governor.test.ts` 13 项通过。
+
+额定转速下取初始开度 0.5，分别输入 ±0.001 pu 的转速或参考扰动。Rgov=0.02、0.05、0.10 时调差斜率为 −50、−20、−10。0.99 pu 转速、开度 0.55 下切换手动、调差和 PID，开度保持连续，目标变化小于 10⁻⁶ pu。偏置超出 0～1 时拒绝切换。
+
+伺服从 0.4 到 0.6，Tg=0.30 s、开启速率上限 0.25 s⁻¹。Python 解析复算限速解除时刻为 0.5 s，1 s 开度为 0.585834329787 pu。1 ms 与 2 ms 的事件时刻均为 0.5000078125 s，误差 7.8125 µs。两档开度与解析值差小于 10⁻⁹ pu。另验证开闭不同速率和 L1、L3 开度下限。
+
+PID 上下幅限与双向限速时冻结向外积分，反向误差允许释放。2 ms 步长、Kd=0.05 s、Tf=0.10 s，首秒速度 0.99 pu、开度 1、积分 1.50 s·pu，第二秒速度 1.05 pu，积分恢复至 1.45 s·pu，滤波速度与解析值 1.049997276025 pu 一致。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 340/340、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 62/62 通过。Chrome 和 Edge 各 31 项通过。GOV 通过独立模型和引擎测试，闭环联调及面板分别安排在 P07-T05 和 P07-T06。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
