@@ -8,16 +8,16 @@ import { passiveLoadImpedance } from '../network/passiveLoad';
 import { calculateOpenCircuit, openCircuitModel } from './openCircuit';
 import { solveRoundRotor } from './roundRotor';
 
-function solve(inputs: ModelInputs, angle: number) {
+export function solvePassiveGenerator(inputs: ModelInputs, angle: number) {
   const {
     statorResistance, synchronousReactance, loadBranch, loadResistance, loadInductiveReactance,
-    loadCapacitiveReactance, ...sourceInputs
+    loadCapacitiveReactance, basePower, ...sourceInputs
   } = inputs;
   const source = calculateOpenCircuit(sourceInputs, angle);
   const load = passiveLoadImpedance({ loadBranch, loadResistance, loadInductiveReactance, loadCapacitiveReactance },
     source.rotorSpeedPu);
   const circuit = solveRoundRotor(source.internalEmf, load, source.rotorSpeedPu, { statorResistance, synchronousReactance });
-  const base = createPerUnitBase({ ...defaultBaseParameters, ...sourceInputs });
+  const base = createPerUnitBase({ ...defaultBaseParameters, ...sourceInputs, basePower: basePower ?? defaultBaseParameters.basePower });
   const measurements = measureGenerator(source.internalEmf, circuit.terminalVoltage, circuit.terminalCurrent,
     statorResistance!, source.rotorSpeedPu, base);
   return { source, circuit, measurements };
@@ -32,7 +32,7 @@ export const fixedSpeedLoadModel: ModelDescriptor = {
     'loadBranch', 'loadResistance', 'loadInductiveReactance', 'loadCapacitiveReactance',
   ],
   evaluate: (_time, state, { inputs }) => {
-    const { source, circuit, measurements } = solve(inputs, state[0]);
+    const { source, circuit, measurements } = solvePassiveGenerator(inputs, state[0]);
     return {
       ok: true,
       derivatives: [source.angularSpeed],
@@ -44,7 +44,7 @@ export const fixedSpeedLoadModel: ModelDescriptor = {
   },
   handleEvent: (_event, checkpoint, inputs) => {
     try {
-      solve(inputs, checkpoint.state[0]);
+      solvePassiveGenerator(inputs, checkpoint.state[0]);
       return { ok: true };
     } catch (error) {
       return { ok: false, reason: error instanceof Error ? error.message : String(error) };
