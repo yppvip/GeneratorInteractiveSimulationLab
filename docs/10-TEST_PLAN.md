@@ -200,7 +200,15 @@ M05 模拟工况取 `Hj=3 s`、`D=0`、初速 1 pu、初角 π/24。tick 0 乱�
 
 2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test tests/unit/hydraulics.test.ts`，16 项通过。
 
-M01 L1 采用 `u=u_cmd`、`Ht=Hn`、`q=u√(Hn/Hb)`、`Q=Qb·q`、`Ph=ρgHtQ/10⁶`（MW）。Python Decimal 独立复算，取 ρ=1000 kg/m³、g=9.81 m/s²、Hb=45 m、Qb=25 m³/s。\n\n| Hn (m) | u | Ht (m) | Q (m³/s) | Ph (W) |\n| ---: | ---: | ---: | ---: | ---: |\n| 45 | 0.70 | 45 | 17.5 | 7725375 |\n| 0 | 0.70 | 0 | 0 | 0 |\n| 45 | 0 | 45 | 0 | 0 |\n\n同时核对自定义基准、最大相对流量 4 pu、四倍水头对应两倍流量和八倍功率，以及越界与非有限输入拒绝。
+M01 L1 采用 `u=u_cmd`、`Ht=Hn`、`q=u√(Hn/Hb)`、`Q=Qb·q`、`Ph=ρgHtQ/10⁶`（MW）。Python Decimal 独立复算，取 ρ=1000 kg/m³、g=9.81 m/s²、Hb=45 m、Qb=25 m³/s。
+
+| Hn (m) | u | Ht (m) | Q (m³/s) | Ph (W) |
+| ---: | ---: | ---: | ---: | ---: |
+| 45 | 0.70 | 45 | 17.5 | 7725375 |
+| 0 | 0.70 | 0 | 0 | 0 |
+| 45 | 0 | 45 | 0 | 0 |
+
+同时核对自定义基准、最大相对流量 4 pu、四倍水头对应两倍流量和八倍功率，以及越界与非有限输入拒绝。
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 170/170、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 26/26 通过。Chrome 和 Edge 各 13 项通过，页面回归覆盖现有入口，水力计算在 Node 中验证。
 
