@@ -5,7 +5,7 @@ import type { SimulationScene } from '../../sim/contracts/worker';
 import type { ModelInputs } from '../../sim/contracts/model';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
-import { SimulationToolbar } from '../../ui/SimulationToolbar';
+import { LabToolbar } from '../../ui/LabToolbar';
 import presets from '../../presets/hydro.json';
 import { TurbineScene } from './TurbineScene';
 import './hydro.css';
@@ -15,7 +15,8 @@ const { netHead, gateCommand, turbineEfficiency, demoDriveTorque, demoCounterTor
 export function HydroLab() {
   const [scene, setScene] = useState<SimulationScene>(presets.hydraulic);
   const hydraulic = scene.modelId === presets.hydraulic.modelId;
-  const { bridge, clock, status, reason, reset, resetting, lastEvent, frame, runKey } = useSimulation(scene);
+  const simulation = useSimulation(scene);
+  const { bridge, status, lastEvent, frame, runKey } = simulation;
   const inputs = frame?.point.context.inputs;
   const data = frame?.data;
   const disabled = !frame || status === 'faulted';
@@ -24,16 +25,7 @@ export function HydroLab() {
 
   return (
     <section className="hydro-lab" aria-label="水轮机工作台">
-      <SimulationToolbar
-        status={status} simulatedTime={clock?.simulatedTime ?? null}
-        playbackSpeed={clock?.playbackSpeed ?? parameterSchema.playbackSpeed.defaultValue}
-        resetting={resetting}
-        onPlay={() => bridge.send({ type: 'play' })}
-        onPause={() => bridge.send({ type: 'pause' })}
-        onStep={() => bridge.send({ type: 'step' })}
-        onReset={reset}
-        onSpeedChange={speed => bridge.send({ type: 'speed', speed })}
-      />
+      <LabToolbar simulation={simulation} />
       <div className="hydro-modes" role="group" aria-label="实验模式">
         <button aria-pressed={hydraulic} onClick={() => setScene(presets.hydraulic)}>水力计算</button>
         <button aria-pressed={!hydraulic} onClick={() => setScene(presets.rotor)}>独立转子</button>
@@ -42,8 +34,7 @@ export function HydroLab() {
         {hydraulic ? '调整水头和导叶，观察可用轴功率。给定转速用于计算驱动转矩。'
           : '改变驱动和反向扭矩，观察转子速度和动能。演示采用零阻尼，单步推进 2 ms。'}
       </p>
-      {reason && <p role="status" className="control-error">{reason}</p>}
-      <div className="hydro-grid">
+      <div className="lab-grid">
         <section className="control-panel" aria-labelledby="hydro-controls" key={runKey}>
           <h2 id="hydro-controls">参数控制</h2>
           {hydraulic ? <>
@@ -75,11 +66,11 @@ export function HydroLab() {
             {lastEvent.status === 'rejected' && lastEvent.reason}
           </p>}
         </section>
-        <section className="hydro-visual" aria-label="水轮机示意">
+        <section className="lab-visual" aria-label="水轮机示意">
           {frame && <TurbineScene frame={frame} hydraulic={hydraulic} />}
           <p>{hydraulic ? '导叶角度随开度变化，水流速度随流量变化。' : '橙色指针表示转子机械角。'}</p>
         </section>
-        <section className="control-panel hydro-readings" aria-labelledby="hydro-readings" data-tick={frame?.tick}>
+        <section className="control-panel lab-readings" aria-labelledby="hydro-readings" data-tick={frame?.tick}>
           <h2 id="hydro-readings">{hydraulic ? '读数' : '转子读数'}</h2>
           {hydraulic ? <>
             <Metric label="有效水头" value={data?.turbineHead ?? null} unit="m" />

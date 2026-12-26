@@ -272,6 +272,16 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 243/243、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 34/34 通过。Chrome 和 Edge 各 17 项通过。空载模型通过 Node 引擎验证。
 
+## P04-T04 空载实验及电磁动画
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test:e2e`，新增 `tests/e2e/sync-open.spec.ts` 每浏览器 4 项。
+
+同步机入口默认 12 对极、250 rpm、100 A。显示 24 极、50 Hz、每极磁通 0.172354 Wb、相 RMS 3637.307 V、线 RMS 6300 V。零励磁时三相瞬时电压及每相 129 个采样点均为零。零速时电压归零，磁通由励磁决定。
+
+改为 4 对极时重新初始化至 750 rpm，显示 8 极。40 对极时额定转速 75 rpm，显示局部磁极及总数 80。第 6 步的绝对机械角为 0.445059 rad，折返相位 −2.513274 rad。暂停后两处 tick 一致，复位恢复初角和零参考相位。减弱动画和 1280、768、375 px 排布通过。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 243/243、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 42/42 通过。Chrome 和 Edge 各 21 项通过，含离线冷启动。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

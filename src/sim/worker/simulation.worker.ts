@@ -3,6 +3,7 @@ import type { WorkerCommand } from '../contracts/worker';
 import { ModelRegistry, SimulationEngine } from '../core/engine';
 import { hydroWorkbench } from '../../models/hydro/workbench';
 import { createRotorModel } from '../../models/hydro/rotor';
+import { openCircuitModel } from '../../models/sync/openCircuit';
 import { rotor } from './rotorDemo';
 import { SimulationRuntime } from './runtime';
 
@@ -15,6 +16,7 @@ self.onmessage = ({ data }: MessageEvent<WorkerCommand>) => {
     registry.register(rotor);
     registry.register(hydroWorkbench);
     registry.register(createRotorModel());
+    registry.register(openCircuitModel);
     const scene = data.scene ?? {
       modelId: rotor.id, modelVersion: rotor.version, inputs: { demoDriveTorque: 0.12 },
     };

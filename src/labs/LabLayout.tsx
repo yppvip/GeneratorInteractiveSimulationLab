@@ -1,7 +1,11 @@
 import { labs, type Lab } from '../app/routes';
 import { HydroLab } from './hydro/HydroLab';
+import { OpenCircuitLab } from './sync/OpenCircuitLab';
+
+const workbenches = { hydro: HydroLab, sync: OpenCircuitLab };
 
 export function LabLayout({ lab }: { lab: Lab }) {
+  const Workbench = workbenches[lab.id as keyof typeof workbenches];
   return (
     <>
       <a className="back" href="#/">← 返回首页</a>
@@ -13,9 +17,9 @@ export function LabLayout({ lab }: { lab: Lab }) {
         ))}
       </nav>
       <section className="workspace">
-        {lab.id !== 'hydro' && <small>预留入口 · 计划开放于 Phase {lab.phase}</small>}
+        {!Workbench && <small>预留入口 · 计划开放于 Phase {lab.phase}</small>}
         <h1 id="lab-title" tabIndex={-1}>{lab.name}</h1>
-        {lab.id === 'hydro' ? <HydroLab /> : <>
+        {Workbench ? <Workbench /> : <>
           <p>{lab.goal}</p>
           <h2>学习主题</h2>
           <ul>{lab.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>

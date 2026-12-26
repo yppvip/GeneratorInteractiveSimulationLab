@@ -44,7 +44,7 @@ test('Worker 单步、扭矩命令、倍速和暂停读数使用同一仿真时�
   const speed = 1 + 0.02 * seconds;
   await expect(velocity).toHaveText(speed.toFixed(6));
   await expect(energy).toHaveText((30 * speed ** 2).toFixed(6));
-  await page.getByRole('link', { name: '同步发电机' }).click();
+  await page.getByRole('link', { name: '返回首页' }).click();
   await expect.poll(() => page.workers().length).toBe(0);
   expect(errors).toEqual([]);
 });
