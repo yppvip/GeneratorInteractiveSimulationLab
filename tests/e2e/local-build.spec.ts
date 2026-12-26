@@ -239,6 +239,13 @@ test('阻断外网后冷启动独立构建、打开深链接并操作公共控�
   await toolbar.getByRole('button', { name: '复位' }).click();
   await expect(head).toHaveValue('45');
   await expect(toolbar.getByText('t = 0.000 s')).toBeVisible();
+  await page.getByRole('link', { name: '同步发电机' }).click();
+  await expect(page.getByText('6300.000')).toBeVisible();
+  await page.getByRole('button', { name: '恒速带载' }).click();
+  await page.getByRole('combobox', { name: '负载类型' }).selectOption('RC');
+  await expect(page.getByText('-1.225340')).toBeVisible();
+  await expect(page.getByText('电流超前')).toBeVisible();
+  await expect(page.getByRole('figure', { name: '三相电流波形' })).toBeVisible();
   await page.getByRole('link', { name: '返回首页' }).click();
   await expect(page.getByRole('heading', { name: '实验室导航' })).toBeVisible();
   expect(externalRequests).toEqual([]);

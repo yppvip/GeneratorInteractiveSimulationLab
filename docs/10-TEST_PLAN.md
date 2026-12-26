@@ -336,6 +336,16 @@ Python 独立复算 12 对极、50 Hz 的额定转速为 250 rpm，机械初角 
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 270/270、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 48/48 通过。Chrome 和 Edge 各 24 项通过，含既有离线产物验证。
 
+## P05-T06 MVP 整合及离线验收
+
+2026-12-26，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `pnpm.cmd test:e2e`，新增 `tests/e2e/mvp.spec.ts` 每浏览器 3 项并扩展独立产物验收。
+
+TC-E01～03、TC-M01～03/05～07/09 的已实现子集全部通过。TC-UI01/02 覆盖水力、独立转子、同步空载及恒速带载。R、RL、RC 的 Q 方向分别为水平、向上、向下，机端相位关系与仪表一致。波形按 192 间隔每周期重建，3 周期游标范围 ±30 ms。冻结后单步保持冻结帧，恢复跟随更新至最新 tick，复位清除冻结和游标。
+
+TC-OFF 在含中文与空格的 SoftEnv 独立目录复制 dist 和静态服务，阻断非回环请求。Chrome 和 Edge 分别核验水轮控制、空载 6300 V、RC 无功 −1.225340 Mvar 及三相电流波形，未观察到外网请求或页面异常。生产包含 index.html、CSS、主脚本和独立 Worker 脚本共 4 个文件。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 270/270、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 54/54 通过。Chrome 和 Edge 各 27 项通过，含离线静态服务及键盘交互。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

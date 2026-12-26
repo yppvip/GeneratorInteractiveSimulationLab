@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { useSimulation } from '../../application/useSimulation';
 import type { ModelInputs } from '../../sim/contracts/model';
-import { parameterSchema, type ParameterInputs } from '../../sim/contracts/parameters';
+import { defaultBaseParameters, parameterSchema, type ParameterInputs } from '../../sim/contracts/parameters';
 import type { SimulationScene } from '../../sim/contracts/worker';
 import { LabToolbar } from '../../ui/LabToolbar';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
+import { PhaseWaveform } from '../../ui/charts/PhaseWaveform';
+import { PhasorPlot } from '../../ui/charts/PhasorPlot';
+import { PowerTriangle } from '../../ui/charts/PowerTriangle';
+import { createPerUnitBase, phasorFromPerUnit } from '../../sim/math/perUnit';
 import preset from '../../presets/fixed-speed-load.json';
 import './sync.css';
 
@@ -13,6 +17,7 @@ const {
   loadResistance, loadInductiveReactance, loadCapacitiveReactance, fieldCurrentCommand,
   shaftSpeedCommand, statorResistance, synchronousReactance,
 } = parameterSchema;
+const base = createPerUnitBase(defaultBaseParameters);
 
 export function FixedSpeedLoadLab() {
   const [scene, setScene] = useState<SimulationScene>(preset as SimulationScene);
@@ -90,6 +95,18 @@ export function FixedSpeedLoadLab() {
           </div>
         </section>
       </div>
+      {frame && data && <section className="load-charts" aria-label="机端电量图表" key={runKey} data-tick={frame.tick}>
+        <PhasorPlot voltage={data.terminalVoltage!} current={data.terminalCurrent!}
+          voltageCurrentPhase={data.voltageCurrentPhase ?? null} />
+        <PowerTriangle activePower={data.activePower!} reactivePower={data.reactivePower!}
+          apparentPower={data.apparentPower!} powerFactor={data.powerFactor ?? null} />
+        <PhaseWaveform quantity="电压" phasor={phasorFromPerUnit(data.terminalVoltage!, base.phaseVoltageBase)}
+          referenceRad={Number(frame.point.algebraic.referenceAngle)} frequencyHz={data.machineFrequency!}
+          simulatedTime={frame.point.time} tick={frame.tick} />
+        <PhaseWaveform quantity="电流" phasor={phasorFromPerUnit(data.terminalCurrent!, base.currentBase)}
+          referenceRad={Number(frame.point.algebraic.referenceAngle)} frequencyHz={data.machineFrequency!}
+          simulatedTime={frame.point.time} tick={frame.tick} />
+      </section>}
     </section>
   );
 }
