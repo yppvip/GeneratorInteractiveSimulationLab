@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { useSimulation } from '../application/useSimulation';
-import { captureExperiment, replayScene, type ExperimentRecord } from '../data/experimentRecord';
+import { captureExperiment, replayScene } from '../data/experimentRecord';
+import { downloadExperiment } from '../data/exportExperiment';
 import { experimentStore, type ExperimentIndex } from '../data/experimentStore';
 import { guides } from '../presets/experiments';
 import './experiments.css';
 
 type Simulation = ReturnType<typeof useSimulation>;
-
-function downloadBackup(record: ExperimentRecord) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(record)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'gis-lab-' + record.id + '.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function Records({ simulation, presetId }: { simulation: Simulation; presetId: string }) {
   const [entries, setEntries] = useState<ExperimentIndex[]>([]);
@@ -81,7 +73,7 @@ function Records({ simulation, presetId }: { simulation: Simulation; presetId: s
                 {entry.quality === 'faulted' && ' · 实验故障'}</p>
             </div>
             <button disabled={disabled || entry.quality !== 'complete'} onClick={() => restore(entry.id)}>恢复</button>
-            {entry.memoryOnly && <button onClick={async () => downloadBackup(await experimentStore.read(entry.id))}>
+            {entry.memoryOnly && <button onClick={async () => downloadExperiment(await experimentStore.read(entry.id), 'json')}>
               下载 JSON
             </button>}
           </li>

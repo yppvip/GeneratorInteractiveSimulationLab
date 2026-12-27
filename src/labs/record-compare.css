@@ -1,0 +1,29 @@
+.record-compare { font-size: 14px; font-variant-numeric: tabular-nums; }
+.record-compare p { margin: 8px 0; overflow-wrap: anywhere; }
+.record-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+.record-picker { min-width: 0; }
+.record-compare label { display: grid; gap: 6px; font-weight: 600; min-width: 0; }
+.record-compare input, .record-compare select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c6d4dc;
+  border-radius: 8px;
+  color: inherit;
+  background: white;
+  font: inherit;
+  padding: 8px;
+}
+.record-import { max-width: 430px; margin: 16px 0; }
+.record-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.record-actions button { background: #e2f2ef; color: #00695f; font-weight: 600; padding: 6px 12px; border-radius: 6px; }
+.record-controls { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin: 12px 0; }
+.record-table { overflow: auto; max-height: 410px; }
+.record-table table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; }
+.record-table th, .record-table td { padding: 8px 12px; border-bottom: 1px solid #dee7eb; }
+.record-table th { position: sticky; top: 0; background: #eef5f7; }
+.record-compare summary { margin-top: 14px; color: #00695f; cursor: pointer; }
+.record-compare [role="alert"] { color: #9c4123; }
+@media (max-width: 700px) {
+  .record-pair, .record-controls { grid-template-columns: minmax(0, 1fr); }
+  .record-compare { padding: 12px; }
+}

@@ -4,6 +4,7 @@ import type { ParameterInputs } from './parameters';
 import type { HistoryRows, HistoryEvent } from '../core/history';
 
 export interface ReplayPlan {
+  readonly samples?: readonly ModelFrame[];
   readonly initial: ModelFrame;
   readonly final: ModelFrame;
   readonly events: readonly HistoryEvent[];

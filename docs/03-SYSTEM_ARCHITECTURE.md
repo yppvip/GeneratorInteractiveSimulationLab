@@ -160,6 +160,8 @@ P01-T06 的静态发布入口为 `scripts/serve-static.mjs`，默认使用固定
 
 ## 存储、导出与诊断
 
+P08-T05 按 t = k × h 对齐整数毫秒，取共同采样时间及重合的末帧，不插值。转速按 n = ωpu × 60fb/p 换算为 rpm，滤波电压按 V = Vpu × Vb,LL 换算为 V。事件按原始时刻列出，连续事件保留步内偏移。CSV 含初始输入、单位、采样、末帧和实际事件。JSON 使用记录 schemaVersion 1，导入验证通过后重新分配 ID，避免覆盖同名记录。
+
 P08-T04 的记录 schemaVersion 为 1。记录包含 id、创建时间、presetId、模型 ID 与版本、topology、inputs、units、limits、stepMs、sampleHz、initial、final、samples、events 和质量标志。接收端保留首帧，避免 tick 0 的同边界命令覆盖初始输入。记录及按工况检索的摘要由同一事务写入 IndexedDB。仅在提交完成后确认保存，失败降级到页面内存。
 
 恢复使用独立 Worker 和新 runId。根据原始输入初始化，按目标 tick、seq 逐步重放，末 tick 的命令只提交边界。连续事件由引擎再定位，核对命令结果、连续事件与终点帧。成功后接管当前实验，后续命令序号从已用最大序号之后开始。重放只恢复已提交的物理状态，墙钟、倍率和未执行命令不参与重放。

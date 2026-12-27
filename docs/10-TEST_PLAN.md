@@ -502,6 +502,16 @@ Chrome 与 Edge 验证预设复位、IndexedDB 保存、刷新后恢复、继续
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 373/373、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 114/114 通过。Chrome 和 Edge 各 57 项通过。
 
+## P08-T05 实验记录对比与导出
+
+2026-12-27，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `tests/unit/experiment-export.test.ts` 9 项和 `tests/e2e/experiment-export.spec.ts` 每个浏览器 2 项。
+
+E01/E16 对齐 1 ms 和 2 ms 两次水力实验，时间窗 0.100～0.202 s。共同时间为 100、200、202 ms，对应 tick 100/50、200/100、202/101。流量差 B − A 依次为 8.75、8.75、0 m³/s，末端零水头命令保留。无重合采样点时返回空表。核对标幺转速按各自基准换算，拒绝单位冲突。
+
+TC-UI03 验证 UTF-8 CSV 的单位、参数和事件，负数保留数值符号，公式前缀、前导空白、换行、引号和逗号按安全规则处理。JSON 在两种步长下重放，核对同 tick 应用和拒绝、末端命令及常规样本。覆盖乱序对象键、版本不兼容、输入超限、错误单位或边界、非有限数、错误 tick、超 32 MiB 和中间读数损坏。Chrome 与 Edge 核验双记录筛选、两格式下载、动态记录重新导入、损坏拒绝及返回工况恢复，检查 1280、768、360 px 视口。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 382/382、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 118/118 通过。Chrome 和 Edge 各 59 项通过。首次以 3 个并行测试进程运行时，Edge 的 TC-D02 在 4.786 s 因墙钟落后 283.700 ms 触发 250 ms 暂停保护。使用 2 个并行测试进程重跑全套通过，保护阈值和断言保持原值。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

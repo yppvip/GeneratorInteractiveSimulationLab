@@ -118,7 +118,7 @@ export class SimBridge {
     this.store.fail(reason);
   }
 
-  private disconnect(): void {
+  disconnect(): void {
     this.cancelRestore?.();
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.worker?.terminate();

@@ -59,12 +59,12 @@ export function replayScene(record: ExperimentRecord, scene: SimulationScene, pr
   const { inputs, initial, final, events, samples, stepMs, sampleHz } = record;
   if ((stepMs !== 1 && stepMs !== 2) || inputs?.simulationStep !== stepMs || sampleHz !== HISTORY_HZ ||
     !initial || initial.tick !== 0 || !final || !Array.isArray(events) || events.length > EVENT_CAPACITY ||
-    !Array.isArray(samples) || !samples.length || samples.length > SAMPLE_CAPACITY || samples[0].tick !== 0 ||
+    !Array.isArray(samples) || !samples.length || samples.length > SAMPLE_CAPACITY || samples[0]?.tick !== 0 ||
     samples.length !== 1 + Math.floor(final.tick * stepMs * sampleHz / 1000)) {
     throw new Error('实验记录的步长、采样或事件不完整。');
   }
   return {
     modelId: scene.modelId, modelVersion: scene.modelVersion, inputs, trackHistory: true,
-    replay: { initial, final, events },
+    replay: { initial, final, events, samples },
   };
 }

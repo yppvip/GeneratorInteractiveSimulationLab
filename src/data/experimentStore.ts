@@ -20,7 +20,7 @@ function summary(record: ExperimentRecord, memoryOnly: boolean): ExperimentIndex
 
 export interface ExperimentStorage {
   put(record: ExperimentRecord): Promise<void>;
-  list(presetId: string): Promise<ExperimentIndex[]>;
+  list(presetId?: string): Promise<ExperimentIndex[]>;
   get(id: string): Promise<ExperimentRecord | undefined>;
 }
 
@@ -87,7 +87,7 @@ export class ExperimentStore {
     }
   }
 
-  async list(presetId: string) {
+  async list(presetId?: string) {
     const entries = new Map<string, ExperimentIndex>();
     let unavailable = false;
     try {
@@ -96,7 +96,7 @@ export class ExperimentStore {
       unavailable = true;
     }
     for (const record of this.memory.values()) {
-      if (record.presetId === presetId) entries.set(record.id, summary(record, true));
+      if (!presetId || record.presetId === presetId) entries.set(record.id, summary(record, true));
     }
     return { entries: [...entries.values()].sort((a, b) => b.createdAt - a.createdAt), unavailable };
   }

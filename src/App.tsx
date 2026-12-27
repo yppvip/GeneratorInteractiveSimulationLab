@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Home } from './app/Home';
 import { resolveLab } from './app/routes';
 import { LabLayout } from './labs/LabLayout';
+import { RecordCompare } from './labs/RecordCompare';
 import './app/style.css';
 
 function subscribe(listener: () => void) {
@@ -12,19 +13,21 @@ function subscribe(listener: () => void) {
 export function App() {
   const hash = useSyncExternalStore(subscribe, () => location.hash, () => '');
   const lab = resolveLab(hash);
+  const records = hash === '#/records';
   const guide = useRef<HTMLDialogElement>(null);
-  const previous = useRef(lab);
+  const page = records ? 'records' : lab?.id;
+  const previous = useRef(page);
 
   useEffect(() => {
-    document.title = (lab?.name ?? '发电机原理交互式仿真实验室') + ' · GIS Lab';
-    if (previous.current !== lab) {
+    document.title = (records ? '实验记录' : lab?.name ?? '发电机原理交互式仿真实验室') + ' · GIS Lab';
+    if (previous.current !== page) {
       guide.current?.close();
-      const target = lab ? 'lab-title' : 'entry-' + previous.current?.id;
+      const target = records ? 'records-title' : lab ? 'lab-title' : 'entry-' + previous.current;
       document.getElementById(target)?.focus();
-      if (lab) window.scrollTo(0, 0);
-      previous.current = lab;
+      if (page) window.scrollTo(0, 0);
+      previous.current = page;
     }
-  }, [lab]);
+  }, [lab, records, page]);
 
   return (
     <>
@@ -37,14 +40,15 @@ export function App() {
             </svg>
             GIS Lab
           </a>
-          <a href="#/" aria-current={lab ? undefined : 'page'}>实验室首页</a>
+          <a href="#/" aria-current={lab || records ? undefined : 'page'}>实验室首页</a>
+          <a id="entry-records" href="#/records" aria-current={records ? 'page' : undefined}>实验记录</a>
           <button onClick={() => guide.current?.showModal()}>
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14" /></svg>
             使用指南
           </button>
         </nav>
       </header>
-      <main>{lab ? <LabLayout lab={lab} /> : <Home />}</main>
+      <main>{records ? <RecordCompare /> : lab ? <LabLayout lab={lab} /> : <Home />}</main>
       <dialog ref={guide} aria-labelledby="guide-title">
         <h2 id="guide-title">使用指南</h2>
         <p>从首页选择实验室，查看学习目标和计划开放阶段。建议先了解水轮机的机械能转换，再学习同步发电和异步发电。</p>

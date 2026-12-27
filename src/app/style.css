@@ -204,11 +204,16 @@ dialog p { margin-top: 14px; }
   .toolbar-readout { margin-left: 0; }
 }
 @media (max-width: 600px) {
-  header nav { gap: 16px; font-size: 14px; }
+  header nav { gap: 10px; font-size: 14px; }
   .brand { font-size: 19px; gap: 6px; }
   .brand svg { width: 28px; }
   header button svg { display: none; }
   .hero { background-size: 100% auto; padding-bottom: 43vw; }
   .cards { grid-template-columns: 1fr; }
   main { padding-top: 18px; }
+}
+@media (max-width: 390px) {
+  header nav { gap: 7px; font-size: 13px; }
+  .brand { font-size: 16px; gap: 3px; }
+  .brand svg { width: 22px; }
 }
