@@ -1,9 +1,16 @@
 import type { SimulationStatus } from './lifecycle';
 import type { ModelFrame, ModelInputs, RunIdentity } from './model';
 import type { ParameterInputs } from './parameters';
-import type { HistoryRows } from '../core/history';
+import type { HistoryRows, HistoryEvent } from '../core/history';
+
+export interface ReplayPlan {
+  readonly initial: ModelFrame;
+  readonly final: ModelFrame;
+  readonly events: readonly HistoryEvent[];
+}
 
 export interface SimulationScene {
+  readonly replay?: ReplayPlan;
   readonly trackHistory?: boolean;
   readonly modelId: string;
   readonly modelVersion: string;
@@ -32,6 +39,7 @@ export type CommandReply = EventReply | ({ readonly kind: 'control'; readonly se
 
 /** Publication seq is independent of the command seq echoed in replies. */
 export interface WorkerSnapshot extends RunIdentity {
+  readonly initial?: ModelFrame;
   readonly historyChanges?: HistoryRows;
   readonly seq: number;
   readonly modelId: string;

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useSimulation } from '../../application/useSimulation';
 import presets from '../../presets/dynamics.json';
+import { guides } from '../../presets/experiments';
 import type { ModelFrame, ModelInputs } from '../../sim/contracts/model';
 import { parameterSchema, type ParameterInputs } from '../../sim/contracts/parameters';
-import type { SimulationScene } from '../../sim/contracts/worker';
 import { LabToolbar } from '../../ui/LabToolbar';
 import { EnergyFlow } from '../../ui/EnergyFlow';
 import { SectionView } from '../hydro/SectionView';
@@ -122,9 +122,8 @@ function ControlReadings({ frame, faulted }: { frame: ModelFrame; faulted: boole
 }
 
 function DynamicWorkbench({ preset }: { preset: Preset }) {
-  const [scene] = useState<SimulationScene>(() => ({
-    modelId: 'sync-dynamic', modelVersion: '1', inputs: presets[preset] as ModelInputs,
-  }));
+  const presetId = 'sync-dynamic:' + preset;
+  const scene = guides[presetId].scene;
   const simulation = useSimulation(scene, true);
   const { bridge, frame, lastEvent, status, runKey } = simulation;
   const disabled = !frame || status === 'faulted';
@@ -134,7 +133,7 @@ function DynamicWorkbench({ preset }: { preset: Preset }) {
   const schedule = (patch: ModelInputs) => bridge.send({ type: 'schedule', patch });
   return (
     <>
-      <LabToolbar simulation={simulation} />
+      <LabToolbar simulation={simulation} presetId={presetId} />
       {frame && <>
         <div className="control-actions" role="group" aria-label="动态扰动" data-tick={frame.tick}>
           {grid ? <>

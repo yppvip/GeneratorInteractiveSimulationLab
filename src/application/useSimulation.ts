@@ -4,7 +4,7 @@ import { SimBridge } from './simBridge';
 
 export function useSimulation(scene: SimulationScene, trackHistory = false) {
   const [bridge] = useState(() => new SimBridge());
-  const { current: received, lastEvent, error, disconnected, resetting, history } = useSyncExternalStore(
+  const { current: received, lastEvent, error, disconnected, resetting, history, initial } = useSyncExternalStore(
     bridge.subscribe, bridge.getSnapshot, bridge.getSnapshot,
   );
   useEffect(() => bridge.connect({ ...scene, trackHistory }), [bridge, scene, trackHistory]);
@@ -20,7 +20,7 @@ export function useSimulation(scene: SimulationScene, trackHistory = false) {
   }
   return {
     bridge, clock, status, reason, reset, resetting, lastEvent: current ? lastEvent : null, frame: current?.frame,
-    history,
+    history, initial, current, scene, trackHistory,
     runKey: current ? `${current.runId}:${current.generation}` : 'loading',
   };
 }

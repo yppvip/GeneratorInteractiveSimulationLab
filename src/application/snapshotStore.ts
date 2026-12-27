@@ -4,6 +4,7 @@ import { EVENT_CAPACITY, SAMPLE_CAPACITY, type HistoryRows } from '../sim/core/h
 
 interface ViewState {
   readonly history: HistoryRows;
+  readonly initial: WorkerSnapshot['frame'];
   readonly current: WorkerSnapshot | null;
   readonly previous: WorkerSnapshot | null;
   readonly lastEvent: EventReply | null;
@@ -14,7 +15,7 @@ interface ViewState {
 
 const empty: ViewState = Object.freeze({
   history: Object.freeze({ samples: Object.freeze([]), events: Object.freeze([]) }),
-  current: null, previous: null, lastEvent: null, error: null, disconnected: false, resetting: false,
+  initial: null, current: null, previous: null, lastEvent: null, error: null, disconnected: false, resetting: false,
 });
 
 function mergeHistory(previous: HistoryRows, changes?: HistoryRows): HistoryRows {
@@ -24,6 +25,8 @@ function mergeHistory(previous: HistoryRows, changes?: HistoryRows): HistoryRows
   return Object.freeze({
     samples: changes.samples.length ? Object.freeze([...samples, ...changes.samples].slice(-SAMPLE_CAPACITY)) : previous.samples,
     events: changes.events.length ? Object.freeze([...previous.events, ...changes.events].slice(-EVENT_CAPACITY)) : previous.events,
+    samplesTruncated: previous.samplesTruncated || changes.samplesTruncated || samples.length + changes.samples.length > SAMPLE_CAPACITY,
+    eventsTruncated: previous.eventsTruncated || changes.eventsTruncated || previous.events.length + changes.events.length > EVENT_CAPACITY,
   });
 }
 
@@ -76,6 +79,7 @@ export class SnapshotStore {
     this.update({
       ...empty,
       history: mergeHistory(this.state.history, snapshot.historyChanges),
+      initial: this.state.initial ?? snapshot.initial ?? snapshot.frame,
       current: snapshot,
       previous,
       lastEvent,

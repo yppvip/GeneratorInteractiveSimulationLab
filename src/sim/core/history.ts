@@ -18,12 +18,14 @@ export type HistoryEvent =
 export interface HistoryRows {
   readonly samples: readonly ModelFrame[];
   readonly events: readonly HistoryEvent[];
+  readonly samplesTruncated?: boolean;
+  readonly eventsTruncated?: boolean;
 }
 
 class Ring<T extends { readonly tick: number }> {
   private readonly entries: T[] = [];
   private next = 0;
-  private truncated = false;
+  truncated = false;
   private pending = 0;
 
   constructor(private readonly capacity: number) {}
@@ -85,7 +87,13 @@ export class SimulationHistory {
   }
 
   takeChanges(): HistoryRows {
-    return { samples: this.samples.takeChanges(), events: this.events.takeChanges() };
+    const samples = this.samples.takeChanges();
+    const events = this.events.takeChanges();
+    return {
+      samples, events,
+      ...(samples.length && this.samples.truncated && { samplesTruncated: true }),
+      ...(events.length && this.events.truncated && { eventsTruncated: true }),
+    };
   }
 
   sample(frame: ModelFrame): void {

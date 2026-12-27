@@ -9,14 +9,13 @@ import { ParameterField } from '../../ui/ParameterField';
 import { TrendPanel } from '../../ui/charts/TrendPanel';
 import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
 import { SyncScope } from './SyncScope';
+import { grid as gridScene, island } from '../../presets/experiments';
 
 const { fieldCurrentCommand, shaftSpeedCommand, demoDriveTorque, gateCommand, loadResistance,
   gridFrequency, gridLineVoltage } = parameterSchema;
 
 export function GridIslandLab({ grid }: { grid: boolean }) {
-  const [scene, setScene] = useState<SimulationScene>(() => grid
-    ? { modelId: 'sync-grid', modelVersion: '1', inputs: { gridInitialPhase: -Math.PI / 36 } }
-    : { modelId: 'sync-island', modelVersion: '1', inputs: { loadBranch: 'R' } });
+  const [scene, setScene] = useState<SimulationScene>(grid ? gridScene : island);
   const simulation = useSimulation(scene, true);
   const { bridge, frame, status, lastEvent, runKey } = simulation;
   const data = frame?.data;
@@ -24,7 +23,7 @@ export function GridIslandLab({ grid }: { grid: boolean }) {
   const closed = data?.breakerClosed === true;
   const disabled = !frame || status === 'faulted';
   const schedule = (patch: ModelInputs) => bridge.send({ type: 'schedule', patch });
-  const configure = (patch: ModelInputs) => setScene({ ...scene, inputs: { ...scene.inputs, ...patch } });
+  const configure = (patch: ModelInputs) => setScene({ ...scene, inputs: { ...simulation.initial?.point.context.inputs, ...patch } });
   return (
     <>
       <LabToolbar simulation={simulation} />

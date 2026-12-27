@@ -10,6 +10,7 @@ import { synchronizerModel } from '../../models/network/synchronizer';
 import { dynamicModel } from '../../labs/sync/dynamicModel';
 import { rotor } from './rotorDemo';
 import { SimulationRuntime } from './runtime';
+import { replay } from '../core/replay';
 
 let runtime: SimulationRuntime | undefined;
 
@@ -33,6 +34,7 @@ self.onmessage = ({ data }: MessageEvent<WorkerCommand>) => {
       runId: data.runId,
       now: () => performance.now(),
     });
+    if (scene.replay) replay(engine, scene.replay);
     runtime = new SimulationRuntime(engine, snapshot => self.postMessage(snapshot));
   }
   runtime.receive(data);

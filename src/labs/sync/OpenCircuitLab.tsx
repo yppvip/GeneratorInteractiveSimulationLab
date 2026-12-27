@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSimulation } from '../../application/useSimulation';
 import { parameterSchema } from '../../sim/contracts/parameters';
-import type { SimulationScene } from '../../sim/contracts/worker';
+import { openCircuit } from '../../presets/experiments';
 import { synchronousSpeedRpm } from '../../sim/math/perUnit';
 import { LabToolbar } from '../../ui/LabToolbar';
 import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
@@ -11,11 +11,10 @@ import { MagneticScene } from './MagneticScene';
 import './sync.css';
 
 const { polePairs, baseFrequency, fieldCurrentCommand, shaftSpeedCommand } = parameterSchema;
-const defaultScene: SimulationScene = { modelId: 'sync-open', modelVersion: '1' };
 
 export function OpenCircuitLab() {
-  const [scene, setScene] = useState(defaultScene);
-  const simulation = useSimulation(scene);
+  const [scene, setScene] = useState(openCircuit);
+  const simulation = useSimulation(scene, true);
   const { frame, bridge, status, lastEvent, runKey } = simulation;
   const inputs = frame?.point.context.inputs;
   const data = frame?.data;

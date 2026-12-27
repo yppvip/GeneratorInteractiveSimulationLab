@@ -492,6 +492,16 @@ TC-UI02 检查五种同步机实验、键盘取样、支路切换、合闸与分
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 368/368、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 108/108 通过。Chrome 和 Edge 各 54 项通过。
 
+## P08-T04 预设引导、保存与记录索引
+
+2026-12-27，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `tests/integration/experiment-store.test.ts` 5 项及 `tests/e2e/experiment-store.spec.ts` 每个浏览器 3 项。
+
+TC-UI03 在孤网手动预设中以 1 ms 和 2 ms 分别重放 108 tick。tick 0 的负荷阶跃、非法导叶命令和有效导叶命令按 seq 1、2、3 依次应用、拒绝、应用，tick 108 的甩负荷原地生效。初始负载电阻保持 1.6 pu，首个常规样本为 1.2 pu。重放的 appliedTick、常规样本与终点帧逐项相等，继续单步到 tick 109 后复位清空事件。第 1001 条事件触发截断标记，禁止完整恢复。拒绝不兼容版本、工况、步长及损坏记录。
+
+Chrome 与 Edge 验证预设复位、IndexedDB 保存、刷新后恢复、继续单步、工况索引隔离和损坏记录保留当前实验。注入 QuotaExceededError 后下载 JSON，核对初值、事件、版本与末帧并从内存恢复，在相同 tick 继续下发导叶命令。检查 1280、768、360 px 视口。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 373/373、`pnpm.cmd build` 及 `pnpm.cmd test:e2e` 114/114 通过。Chrome 和 Edge 各 57 项通过。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

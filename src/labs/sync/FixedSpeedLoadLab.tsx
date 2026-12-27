@@ -22,7 +22,7 @@ const base = createPerUnitBase(defaultBaseParameters);
 
 export function FixedSpeedLoadLab() {
   const [scene, setScene] = useState<SimulationScene>(preset as SimulationScene);
-  const simulation = useSimulation(scene);
+  const simulation = useSimulation(scene, true);
   const { bridge, frame, lastEvent, status, runKey } = simulation;
   const inputs = frame?.point.context.inputs;
   const data = frame?.data;

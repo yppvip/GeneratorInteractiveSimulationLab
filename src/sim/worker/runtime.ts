@@ -7,6 +7,7 @@ const PUBLISH_INTERVAL_MS = 50;
 /** One runtime owns one engine. Only the engine advances physical time. */
 export class SimulationRuntime {
   private trackHistory = false;
+  private initial: WorkerSnapshot['initial'];
   private commandSeq = -1;
   private publicationSeq = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -24,7 +25,10 @@ export class SimulationRuntime {
       || !Number.isSafeInteger(command.seq) || command.seq <= this.commandSeq) return;
     if ((command.type === 'init') !== (this.commandSeq === -1)) return;
     this.commandSeq = command.seq;
-    if (command.type === 'init') this.trackHistory = command.scene?.trackHistory === true;
+    if (command.type === 'init') {
+      this.trackHistory = command.scene?.trackHistory === true;
+      this.initial = command.scene?.replay?.initial;
+    }
     if (command.type === 'schedule') {
       const targetTick = command.targetTick ?? this.engine.snapshot.clock.tick;
       const result = this.engine.schedule({ ...this.engine.identity, targetTick, seq: command.seq, patch: command.patch });
@@ -85,7 +89,8 @@ export class SimulationRuntime {
       this.pending.clear();
     }
     const historyChanges = this.trackHistory ? this.engine.takeHistoryChanges() : undefined;
-    this.publish({ ...snapshot, seq: ++this.publicationSeq, replies: this.replies.splice(0), historyChanges });
+    this.publish({ ...snapshot, initial: this.initial, seq: ++this.publicationSeq, replies: this.replies.splice(0), historyChanges });
+    this.initial = undefined;
   }
 
   private schedulePump(delay = PUBLISH_INTERVAL_MS): void {
