@@ -79,6 +79,7 @@
 `src/sim/contracts/parameters.ts` 的 `parameterSchema` 覆盖表中 119 个规范键。每项记录中文名称、符号、单位、类别、编辑权限、类型及适用的静态边界。相量采用 `{re, im}`，三相瞬时量按 ABC 顺序存为三元组。空值限于功率因数和电压电流相位差。L1 的导叶实际开度和相对流量按代数输出使用，动态场景按状态使用。
 
 - `parameterDefaults()` 提供同步机输入默认值，`parameterDefaults('cage')` 使用 2 对极和 1530 rpm。平衡相关的偏置、参考值和派生读数由模型初始化，表中示例数值用于核验。修改基准后应按新场景重算相关读数。
+- P09-T01 的 `cageScene` 指定 `machineKind=cage`、`connectionMode=grid`。机端有功与无功按字典输出 MW、Mvar，气隙功率、转子铜损及机械转换功率为 pu。代数结果中的 `statorCopperLoss` 与 `magnetizingReactivePower` 为 pu，`powerDirection` 为机端有功的符号。
 - `validateParameters(patch, options)` 接受局部输入和已校验的 `current` 场景值。默认 `reset` 允许初始化全部输入，`preset` 允许预设和步控制，`step` 限于步控制，`readonly` 校验状态与输出。成功返回冻结的局部候选，失败返回键与原因。数值字符串由表单在提交前解析。
 - `level: 'L3'` 启用动态边界，`syncDemo: true` 允许反相序演示。转速域按当前极对数、频率、拓扑和负载支路求取。平衡可行性、拓扑切换及模型运行域交由相应模型判定。
 - 时钟复用字典中的步长和倍率。步长固定为 1 或 2 ms，改变步长按新场景初始化处理。倍率可在 [.25,2] 内修改，运行时按分段墙钟积分推进，模拟时间从整数 tick 计算得到。
