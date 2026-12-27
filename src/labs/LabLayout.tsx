@@ -2,8 +2,9 @@ import { labs, type Lab } from '../app/routes';
 import { HydroLab } from './hydro/HydroLab';
 import { SyncLab } from './sync/SyncLab';
 import { InductionLab } from './induction/InductionLab';
+import { MachineCompare } from './compare/MachineCompare';
 
-const workbenches = { hydro: HydroLab, sync: SyncLab, induction: InductionLab };
+const workbenches = { hydro: HydroLab, sync: SyncLab, induction: InductionLab, compare: MachineCompare };
 
 export function LabLayout({ lab }: { lab: Lab }) {
   const Workbench = workbenches[lab.id as keyof typeof workbenches];

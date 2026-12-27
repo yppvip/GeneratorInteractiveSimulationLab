@@ -19,7 +19,8 @@ export interface SimulationScene {
 }
 
 export type SimulationAction =
-  | { readonly type: 'play' | 'pause' | 'step' | 'reset' }
+  | { readonly type: 'play' | 'pause' | 'reset' }
+  | { readonly type: 'step'; readonly ticks?: number }
   | { readonly type: 'speed'; readonly speed: number }
   | { readonly type: 'visibility'; readonly hidden: boolean }
   | { readonly type: 'schedule'; readonly patch: ModelInputs; readonly targetTick?: number };

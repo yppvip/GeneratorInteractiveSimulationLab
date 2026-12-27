@@ -1,5 +1,5 @@
 import type { CommandReply, WorkerCommand, WorkerSnapshot } from '../contracts/worker';
-import type { ClockCommandResult } from '../core/clock';
+import { MAX_TICKS_PER_BATCH, type ClockCommandResult } from '../core/clock';
 import type { EngineCommit, SimulationEngine } from '../core/engine';
 
 const PUBLISH_INTERVAL_MS = 50;
@@ -57,9 +57,16 @@ export class SimulationRuntime {
       case 'pause': return this.engine.pause();
       case 'speed': return this.engine.setPlaybackSpeed(command.speed);
       case 'step': {
-        const result = this.engine.singleStep();
-        result.commits.forEach(commit => this.collect(commit));
-        return result;
+        const ticks = command.ticks ?? 1;
+        if (!Number.isInteger(ticks) || ticks < 1 || ticks > MAX_TICKS_PER_BATCH) {
+          return { accepted: false, reason: '单次步进数量超出允许范围。' };
+        }
+        for (let i = 0; i < ticks; i++) {
+          const result = this.engine.singleStep();
+          result.commits.forEach(commit => this.collect(commit));
+          if (!result.accepted) return result;
+        }
+        return { accepted: true };
       }
       case 'reset': {
         const result = this.engine.reset();

@@ -12,6 +12,11 @@ function p95(values: number[]) {
 }
 
 async function prepare(page: Page, url: string) {
+  if (compare) {
+    await page.goto(url + '#/compare');
+    await page.locator('.compare-machine').last().waitFor();
+    return;
+  }
   await page.goto(url + '#/sync');
   await page.getByRole('button', { name: '动态', exact: true }).click();
   await page.getByRole('button', { name: '实时趋势与因果' }).click();
@@ -23,7 +28,9 @@ async function prepare(page: Page, url: string) {
 
 async function measure(page: Page, offset: number) {
   const result = await page.evaluate(async offset => {
-    const panel = document.querySelector<HTMLElement>('.trend-panel')!;
+    const lab = document.querySelector<HTMLElement>('.machine-compare');
+    const common = lab?.querySelector<HTMLButtonElement>('.compare-actions button');
+    const panel = document.querySelector<HTMLElement>(lab ? '.compare-machine' : '.trend-panel')!;
     const gate = document.querySelector<HTMLInputElement>('.control-panel input[type=number]')!;
     const response = document.querySelector<HTMLElement>('.control-response')!;
     const play = document.querySelector<HTMLButtonElement>('.toolbar-play')!;
@@ -45,17 +52,22 @@ async function measure(page: Page, offset: number) {
       last = now;
       hidden ||= document.hidden;
       const tick = Number(panel.dataset.tick);
-      if (expected && response.textContent?.includes('目标 ' + expected)) {
+      if (expected && (lab ? lab.dataset.appliedTick !== expected : response.textContent?.includes('目标 ' + expected))) {
         latencies.push(now - submitted);
         expected = '';
       }
       if (sent < 12 && !expected && tick >= 500 + sent * 2500) {
-        const value = (sent % 2 ? 0.401 : 0.402) + offset;
-        expected = value.toFixed(6);
-        setValue.call(gate, String(value));
-        gate.dispatchEvent(new Event('input', { bubbles: true }));
         submitted = performance.now();
-        gate.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        if (lab && common) {
+          expected = lab.dataset.appliedTick ?? 'initial';
+          common.click();
+        } else {
+          const value = (sent % 2 ? 0.401 : 0.402) + offset;
+          expected = value.toFixed(6);
+          setValue.call(gate, String(value));
+          gate.dispatchEvent(new Event('input', { bubbles: true }));
+          gate.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        }
         sent++;
       }
       if (now - start >= 60000 && !firstTick) firstTick = tick;
@@ -68,10 +80,17 @@ async function measure(page: Page, offset: number) {
     return { intervals, latencies, hidden, elapsed: last - start, firstTick };
   }, offset);
   await page.getByText('已暂停', { exact: true }).waitFor();
-  const panel = page.locator('.trend-panel');
+  const panel = page.locator(compare ? '.compare-machine' : '.trend-panel').first();
   const tick = Number(await panel.getAttribute('data-tick'));
   const samples = Number(await panel.getAttribute('data-samples'));
-  const events = await panel.getByRole('combobox', { name: '事件游标' }).locator('option').count() - 1;
+  const events = compare ? Number(await panel.getAttribute('data-events'))
+    : await panel.getByRole('combobox', { name: '事件游标' }).locator('option').count() - 1;
+  if (compare) {
+    const other = page.locator('.compare-machine').last();
+    assert.equal(Number(await other.getAttribute('data-tick')), tick);
+    assert.equal(Number(await other.getAttribute('data-samples')), samples);
+    assert.equal(Number(await other.getAttribute('data-events')), events);
+  }
   const summary = {
     elapsedMs: result.elapsed, tickAt60s: result.firstTick, tick, samples, events,
     frames: result.intervals.length, frameP95: p95(result.intervals), controls: result.latencies.length,
@@ -87,6 +106,7 @@ async function measure(page: Page, offset: number) {
 }
 
 const channel = process.argv[2] === 'msedge' ? 'msedge' : 'chrome';
+const compare = process.argv[3] === 'compare';
 const count = process.argv[3] === '2' ? 2 : 1;
 const server = spawn(process.execPath, ['scripts/serve-static.mjs', '--port', '0', '--root', 'dist']);
 try {

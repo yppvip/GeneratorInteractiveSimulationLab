@@ -576,6 +576,25 @@ TC-UI02 以 2 ms 步长核对 SVG 角度。场每步转过 0.72°，转子在 15
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 392/392、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 132/132 通过。Chrome 和 Edge 各 66 项。
 
+## P09-T03 同步/异步双画面对比
+
+2026-12-27，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `tests/integration/compare-session.test.ts` 8 项，`tests/e2e/compare.spec.ts` 每个浏览器 2 项。
+
+M07/M10/M13 采用 50 Hz、6.3 kV、10 MVA 强网，步长 2 ms。同步机为 12 对极、手动励磁 100 A、导叶开度 0.4，鼠笼机为 2 对极、给定 1530 rpm。按 nₛ = 60f/p 得 250 和 1500 rpm，n/nₛ 分别为 1 和 1.02，滑差 −0.02。按 S = Sᵦ Vpu Ipu* 核对机端送出功率。同步机 P/Q 为 3.939 MW、−0.988 Mvar，鼠笼机为 7.203 MW、−4.683 Mvar。异步机减同步机的差值为 3.264 MW、−3.695 Mvar。
+
+TC-UI03 在 tick 16 施加 110 A 和 1500 rpm，延迟一侧回包，双方 appliedTick 均为 16 后才继续。核对可见性消息交错、倍率切换、隐藏暂停、单步、独立复位、旧代际丢弃、拒绝后双机复位及历史截断。单侧复位后另一侧保持 tick 80，落后侧按 64、16 步追赶。页面检查 1280、768、375 和 360 px，减弱动画、离开及重新进入均通过。
+
+TC-PERF 使用 `node tests/e2e/experiment-performance.ts chrome compare` 和 `node tests/e2e/experiment-performance.ts msedge compare`。Windows x64 10.0.26200，Intel Core i5-9400F，6 逻辑核，15.96 GiB。基线提交 18d7b34，产物 index-CvP-td57.js、simulation.worker-B_6UKF6H.js。每次运行单页双 Worker，1280×720、1×，每侧 12 次共同设定。按前台动画帧间隔和点击至双侧确认显示计算 p95。
+
+| 浏览器 | 60 s 首帧 tick | 耗时 ms | 双侧结束 tick | 每侧样本 | 帧数 | 帧间隔 p95 ms | 控件 p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chrome 159.0.8154.113 | 29986 | 60023.3 | 30002 | 601 | 3582 | 17.0 | 17.7 |
+| Edge 159.0.4402.78 | 29990 | 60031.6 | 30007 | 601 | 3575 | 17.2 | 17.2 |
+
+两侧均推进 30000 tick，未触发落后保护。每侧事件数为 12，样本数符合 10 Hz 采样。双机的等待时间受较慢一侧的计算与发布限制。全套回归包含 600 s 单机有限状态及 6000 条历史上限核验。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 400/400、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 136/136 通过。Chrome 和 Edge 各 68 项。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

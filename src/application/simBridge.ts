@@ -85,7 +85,7 @@ export class SimBridge {
     document.addEventListener('visibilitychange', this.onVisibility);
   }
 
-  send(action: SimulationAction): void {
+  send(action: SimulationAction): number | undefined {
     if (!this.worker || (action.type === 'reset' && this.store.getSnapshot().resetting)) return;
     if (action.type !== 'visibility') this.cancelRestore?.();
     const command = { ...this.identity(), ...action };
@@ -94,6 +94,7 @@ export class SimBridge {
       this.store.begin(this.runId, ++this.generation);
     }
     this.post(command);
+    return command.seq;
   }
 
   private identity() {

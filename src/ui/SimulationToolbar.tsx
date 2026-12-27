@@ -7,6 +7,7 @@ interface SimulationToolbarProps {
   simulatedTime: number | null;
   playbackSpeed: number;
   resetting?: boolean;
+  blocked?: boolean;
   onPlay: () => void;
   onPause: () => void;
   onStep: () => void;
@@ -25,7 +26,7 @@ const statusLabels: Record<SimulationStatus, string> = {
 const playbackSpeeds = [0.25, 0.5, 1, 2];
 
 export function SimulationToolbar({
-  status, simulatedTime, playbackSpeed, resetting, onPlay, onPause, onStep, onReset, onSpeedChange,
+  status, simulatedTime, playbackSpeed, resetting, blocked, onPlay, onPause, onStep, onReset, onSpeedChange,
 }: SimulationToolbarProps) {
   const running = status === 'running';
   const unavailable = status === 'loading' || status === 'faulted';
@@ -35,10 +36,10 @@ export function SimulationToolbar({
 
   return (
     <div className="simulation-toolbar" role="group" aria-label="仿真工具栏">
-      <button type="button" className="toolbar-play" disabled={unavailable} onClick={running ? onPause : onPlay}>
+      <button type="button" className="toolbar-play" disabled={unavailable || (!running && blocked)} onClick={running ? onPause : onPlay}>
         {running ? '暂停' : '播放'}
       </button>
-      <button type="button" disabled={running || unavailable} onClick={onStep}>单步</button>
+      <button type="button" disabled={running || unavailable || blocked} onClick={onStep}>单步</button>
       <button
         type="button"
         disabled={status === 'loading' && !resetting}

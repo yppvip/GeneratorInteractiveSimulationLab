@@ -8,7 +8,7 @@ export const labs = [
 
 export type Lab = (typeof labs)[number];
 
-export const activeLabs = ['hydro', 'sync', 'induction'];
+export const activeLabs = ['hydro', 'sync', 'induction', 'compare'];
 
 export function resolveLab(hash: string) {
   return labs.find(lab => hash === '#/' + lab.id);
