@@ -75,4 +75,4 @@ flowchart LR
 1. 接受 P05 为 MVP 边界和 10 MVA / 6.3 kV / 50 Hz 教学标称机组，或提供首期要复现的实机数据。
 2. 接受 React/TypeScript、SVG 优先、Windows 回环静态部署；项目级 `node_modules` 及虚拟 store 放仓库，其余新增工具/集中缓存归 SoftEnv。
 3. 接受同期阈值及水路、饱和的教学近似。闭环增益及性能指标按实际测试校准。
-4. 2026-12-27 完成 P08-T05。Phase 00 至 Phase 07 已完成。Phase 08 已完成 P08-T01 至 P08-T05。下一项为 P08-T06 实验系统整体验收。最新状态见 [任务清单](09-TASK_LIST.md) 和 [开发进度](12-DEVELOPMENT_PROGRESS.md)。
+4. 2026-12-27 完成 P08-T06。Phase 00 至 Phase 08 已完成。下一项为 P09-T01 鼠笼异步稳态模型。最新状态见 [任务清单](09-TASK_LIST.md) 和 [开发进度](12-DEVELOPMENT_PROGRESS.md)。
