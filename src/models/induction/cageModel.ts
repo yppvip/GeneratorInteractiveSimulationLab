@@ -70,15 +70,22 @@ export const cageModel: ModelDescriptor = {
   capabilities: ['shaft', 'three-phase', 'induction'],
   channels: [
     'gridPhase', 'gridVoltage', 'terminalVoltage', 'terminalCurrent', 'terminalLineRms', 'machineFrequency',
-    'shaftSpeed', 'synchronousSpeed', 'slip', 'rotorFrequency', 'referredRotorCurrent', 'activePower',
+    'shaftSpeed', 'rotorAngle', 'synchronousSpeed', 'slip', 'rotorFrequency', 'referredRotorCurrent', 'activePower',
     'reactivePower', 'apparentPower', 'powerFactor', 'voltageCurrentPhase', 'airGapPower', 'rotorCopperLoss', 'convertedPower',
   ],
   initialize: inputs => inputs.machineKind === 'cage' && inputs.connectionMode === 'grid'
-    ? { ok: true, state: [] }
+    ? { ok: true, state: [], discrete: { angleAtChange: 0, timeAtChange: 0 } }
     : { ok: false, reason: gridOnly },
-  evaluate: (time, _state, { inputs }) => ({ ok: true, derivatives: [], algebraic: solveCage(inputs, time) }),
-  handleEvent: (_event, _checkpoint, inputs) => inputs.connectionMode === 'grid'
-    ? { ok: true } : { ok: false, reason: gridOnly },
+  evaluate: (time, _state, { inputs, discrete }) => {
+    const point = solveCage(inputs, time);
+    // Piecewise constant speed gives an analytic angle without a new integration state.
+    const rotorAngle = Number(discrete.angleAtChange) + 2 * Math.PI * point.shaftSpeed / 60
+      * (time - Number(discrete.timeAtChange));
+    return { ok: true, derivatives: [], algebraic: { ...point, rotorAngle } };
+  },
+  handleEvent: (_event, checkpoint, inputs) => inputs.connectionMode === 'grid'
+    ? { ok: true, discrete: { angleAtChange: Number(checkpoint.algebraic.rotorAngle), timeAtChange: checkpoint.time } }
+    : { ok: false, reason: gridOnly },
   observe: ({ context: { inputs }, algebraic: a }) => {
     const terminalVoltage = a.terminalVoltage as Complex;
     const terminalCurrent = a.terminalCurrent as Complex;
@@ -89,7 +96,7 @@ export const cageModel: ModelDescriptor = {
       ok: true, data: {
         gridPhase: Number(a.gridPhase), gridVoltage: a.gridVoltage as Complex, terminalVoltage, terminalCurrent,
         terminalLineRms, activePower, reactivePower, apparentPower, powerFactor, voltageCurrentPhase,
-        machineFrequency: Number(a.machineFrequency), shaftSpeed: Number(a.shaftSpeed),
+        machineFrequency: Number(a.machineFrequency), shaftSpeed: Number(a.shaftSpeed), rotorAngle: Number(a.rotorAngle),
         synchronousSpeed: Number(a.synchronousSpeed), slip: Number(a.slip), rotorFrequency: Number(a.rotorFrequency),
         referredRotorCurrent: a.referredRotorCurrent as Complex, airGapPower: Number(a.airGapPower),
         rotorCopperLoss: Number(a.rotorCopperLoss), convertedPower: Number(a.convertedPower),

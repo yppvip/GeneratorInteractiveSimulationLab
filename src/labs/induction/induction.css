@@ -1,0 +1,36 @@
+.induction-slider { width: 100%; margin: 16px 0; accent-color: #007b72; }
+.induction-speeds { display: flex; gap: 6px; flex-wrap: wrap; }
+.induction-speeds button {
+  background: #eef4f6;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.induction-speeds button[aria-pressed="true"] { background: #d8f2eb; color: #00695f; font-weight: 600; }
+.induction-speeds button:disabled { color: #697e88; cursor: not-allowed; }
+.induction-base { margin-top: 20px; border-top: 1px solid #dee7eb; padding-top: 14px; font-size: 14px; }
+.induction-base h3 { margin-bottom: 6px; }
+.slip-scene svg { width: 100%; max-width: 420px; }
+.slip-scene .slip-motion { color: #00695f; font-weight: 600; font-size: 17px; margin-top: 8px; }
+.slip-scene p { font-variant-numeric: tabular-nums; }
+.induction-grid .lab-readings h2 { color: #00695f; }
+.induction-balance {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.induction-balance .metric { border: 0; padding: 0; }
+.induction-balance .metric-value { font-size: 18px; }
+.induction-balance p { grid-column: 1 / -1; font-size: 14px; }
+@media (max-width: 900px) {
+  .induction-balance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .induction-grid .lab-readings .metric-value, .induction-balance .metric-value { font-size: 16px; margin-right: 4px; }
+  .induction-grid .lab-readings, .induction-balance { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slip-field, .slip-rotor { transform: none; }
+}

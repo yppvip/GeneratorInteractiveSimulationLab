@@ -566,6 +566,16 @@ Phase 08 专项 48/48 通过。全量 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 392/392、`pnpm.cmd build`、`pnpm.cmd test:e2e --workers=2` 122/122 通过。Chrome 和 Edge 各 61 项。本次为稳态模型验收，浏览器验证已有页面，异步工作台交互由 P09-T02 覆盖。
 
+## P09-T02 异步机原理实验与动画
+
+2026-12-27，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。运行 `tests/unit/induction.test.ts` 9 项，`tests/e2e/induction.spec.ts` 每个浏览器 5 项。
+
+TC-M13 默认强网为 50 Hz、2 对极、6.3 kV、10 MVA，同步转速 1500 rpm。1470、1500、1530 rpm 的滑差依次为 +0.02、0、−0.02，折算转子电流幅值为 0.745267、0、0.766868 pu。对应机端有功为 −7.082224、−0.020545、7.203451 MW，无功为 −4.422605、−3.204997、−4.682692 Mvar。同步点电流高亮与相对转向箭头消失，磁化电流保留 0.320506 pu。1500.015 与 1500.15 rpm 均超前，机端有功分别为 −0.016847 与 +0.016435 MW。输入越界拒绝，滑块键盘端点为 1350 和 1650 rpm。
+
+TC-UI02 以 2 ms 步长核对 SVG 角度。场每步转过 0.72°，转子在 1530、1500、1470 rpm 每步依次转过 0.7344°、0.72°、0.7056°。同一 tick 切换转速时角度连续。三相电压周期 20 ms，tick 3 的 A 相瞬时电压为 −1589.56 V。验证倍速、暂停、波形冻结、单步、滑差游标、切换实验、复位、保存恢复及减弱动画。检查 1280、768 和 360 px 布局。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 392/392、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 132/132 通过。Chrome 和 Edge 各 66 项。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

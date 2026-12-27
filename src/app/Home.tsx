@@ -1,4 +1,4 @@
-import { labs } from './routes';
+import { activeLabs, labs } from './routes';
 
 export function Home() {
   return (
@@ -16,7 +16,7 @@ export function Home() {
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d={lab.icon} /></svg>
             <strong>{lab.name}</strong>
             <p>{lab.goal}</p>
-            <small>{lab.id === 'hydro' || lab.id === 'sync' ? '进入实验' : '计划开放 · Phase ' + lab.phase}<span aria-hidden="true">→</span></small>
+            <small>{activeLabs.includes(lab.id) ? '进入实验' : '计划开放 · Phase ' + lab.phase}<span aria-hidden="true">→</span></small>
           </a>
         ))}
       </nav>

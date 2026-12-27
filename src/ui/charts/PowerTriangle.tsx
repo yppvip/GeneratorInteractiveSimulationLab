@@ -6,12 +6,14 @@ interface PowerTriangleProps {
   readonly reactivePower: number;
   readonly apparentPower: number;
   readonly powerFactor: number | null;
+  readonly reactiveExchange?: boolean;
 }
 
-export function PowerTriangle({ activePower, reactivePower, apparentPower, powerFactor }: PowerTriangleProps) {
+export function PowerTriangle({ activePower, reactivePower, apparentPower, powerFactor, reactiveExchange }: PowerTriangleProps) {
   const { x, y } = projectVector({ re: activePower, im: reactivePower }, apparentPower);
   const direction = activePower < 0 ? '吸收' : activePower > 0 ? '发出' : '零有功';
-  const reactive = reactivePower < 0 ? '容性' : reactivePower > 0 ? '感性' : '零无功';
+  const reactive = reactivePower < 0 ? (reactiveExchange ? '吸收无功' : '容性')
+    : reactivePower > 0 ? (reactiveExchange ? '发出无功' : '感性') : '零无功';
   return (
     <figure tabIndex={0} className="electrical-chart" aria-label="功率三角形">
       <figcaption>功率三角形</figcaption>

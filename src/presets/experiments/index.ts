@@ -1,5 +1,6 @@
 import type { ModelInputs } from '../../sim/contracts/model';
 import type { SimulationScene } from '../../sim/contracts/worker';
+import { cageScene } from '../../models/induction/cageModel';
 import dynamics from '../dynamics.json';
 import hydro from '../hydro.json';
 import fixed from '../fixed-speed-load.json';
@@ -30,6 +31,13 @@ const loadStep = {
 };
 
 export const guides: Record<string, Guide> = {
+  'induction-cage': {
+    scene: cageScene, goal: '比较同步点两侧的功率方向',
+    prediction: '转子略快于旋转磁场时，机端一定送出有功吗？',
+    action: '依次选择 1470、1500、1530 rpm，再将转速设为 1500.015 rpm。',
+    measurement: '比较滑差、折算转子电流、机端有功与磁化无功。',
+    explanation: '同步点转子电流归零，定子仍需励磁。负滑差产生的电功率超过定子铜损时，机端才净送出有功。',
+  },
   'hydro-workbench': {
     scene: hydro.hydraulic, goal: '验证导叶开度对流量和轴功率的影响',
     prediction: '水头不变，开度减半时流量和轴功率各变为多少？',

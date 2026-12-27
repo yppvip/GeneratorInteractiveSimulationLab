@@ -14,7 +14,7 @@ use([LineChart, GridComponent, CanvasRenderer]);
 const metrics = [
   'machineFrequency', 'rotorSpeedPu', 'kineticEnergy', 'flow', 'gateOpening', 'turbineHead', 'hydraulicPower',
   'mechanicalPower', 'mechanicalTorque', 'electromagneticPower', 'fieldCurrent', 'terminalLineRms', 'activePower',
-  'reactivePower', 'powerAngle', 'syncPhaseError',
+  'reactivePower', 'powerAngle', 'syncPhaseError', 'slip', 'rotorFrequency', 'airGapPower', 'rotorCopperLoss', 'convertedPower',
 ] as const;
 type MetricKey = (typeof metrics)[number];
 type Readings = ModelFrame['data'] | ModelFrame['point']['algebraic'];
@@ -142,7 +142,8 @@ export default function TrendPlot({ frame, history, stepMs, modelId }: {
 }) {
   const paths = causalPaths(modelId, frame);
   const [parameter, setParameter] = useState<ModelInputKey | null>(null);
-  const [metric, setMetric] = useState<MetricKey>(modelId === 'hydro-rotor' ? 'rotorSpeedPu' : 'machineFrequency');
+  const [metric, setMetric] = useState<MetricKey>(modelId === 'induction-cage' ? 'slip'
+    : modelId === 'hydro-rotor' ? 'rotorSpeedPu' : 'machineFrequency');
   const [duration, setDuration] = useState(10);
   const [eventId, setEventId] = useState('');
   const [sampleTick, setSampleTick] = useState<number | null>(null);
@@ -159,7 +160,7 @@ export default function TrendPlot({ frame, history, stepMs, modelId }: {
   const index = sample ? window.rows.indexOf(sample) : window.rows.findIndex(row => row.point.time >= cursorTime);
   const format = (values: Readings) => {
     const value = reading(values, channel);
-    return value === null ? '—' : value.toFixed(6) + ' ' + (unit === '1' ? 'pu' : unit);
+    return value === null ? '—' : value.toFixed(6) + (channel === 'slip' ? '' : ' ' + (unit === '1' ? 'pu' : unit));
   };
   const display = frameReadings(sample ?? frame);
   function selectParameter(key: ModelInputKey) {

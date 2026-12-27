@@ -3,6 +3,7 @@ import type { WorkerCommand } from '../contracts/worker';
 import { ModelRegistry, SimulationEngine } from '../core/engine';
 import { hydroWorkbench } from '../../models/hydro/workbench';
 import { createRotorModel } from '../../models/hydro/rotor';
+import { cageModel } from '../../models/induction/cageModel';
 import { openCircuitModel } from '../../models/sync/openCircuit';
 import { fixedSpeedLoadModel } from '../../models/sync/fixedSpeedLoad';
 import { islandModel } from '../../models/network/island';
@@ -21,6 +22,7 @@ self.onmessage = ({ data }: MessageEvent<WorkerCommand>) => {
     registry.register(rotor);
     registry.register(hydroWorkbench);
     registry.register(createRotorModel());
+    registry.register(cageModel);
     registry.register(openCircuitModel);
     registry.register(fixedSpeedLoadModel);
     registry.register(islandModel);

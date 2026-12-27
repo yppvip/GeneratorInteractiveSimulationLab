@@ -7,7 +7,7 @@ interface Path {
   readonly metric: string;
 }
 
-/** E03–E14. The active topology and controller modes determine the downstream path. */
+/** E03–E15. The active topology and controller modes determine the downstream path. */
 export function causalPaths(modelId: string, frame: ModelFrame) {
   const { inputs, discrete } = frame.point.context;
   const paths = new Map<ModelInputKey, Path>();
@@ -16,6 +16,12 @@ export function causalPaths(modelId: string, frame: ModelFrame) {
       if (inputs[key] !== undefined || discrete[key] !== undefined) paths.set(key, { direct, indirect, metric });
     }
   };
+  if (modelId === 'induction-cage') {
+    add(['inductionSpeedCommand'], '转速 → 滑差 → 转子频率', '转子电流 → 气隙功率 → 机端有功与无功', 'slip');
+    add(['inductionStatorR', 'inductionStatorX', 'inductionRotorR', 'inductionRotorX', 'inductionMagnetizingX'],
+      '等效阻抗 → 支路电流', '铜损与磁化无功 → 机端功率', 'reactivePower');
+    return paths;
+  }
   const dynamic = modelId === 'sync-dynamic';
   const grid = modelId === 'sync-grid' || inputs.connectionMode === 'grid';
   const hydro = modelId === 'hydro-workbench';

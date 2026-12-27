@@ -26,15 +26,6 @@
 .nameplate { grid-column: 1 / -1; margin-top: 12px; }
 .nameplate p { font-size: 14px; }
 .nameplate .parameter-field { margin-top: 12px; }
-.load-charts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-}
-@media (max-width: 760px) {
-  .load-charts { grid-template-columns: minmax(0, 1fr); }
-}
 .magnetic-scene text { font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .magnetic-rotor { transform: none; }
