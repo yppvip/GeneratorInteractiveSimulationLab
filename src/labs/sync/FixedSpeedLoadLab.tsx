@@ -4,6 +4,7 @@ import type { ModelInputs } from '../../sim/contracts/model';
 import { defaultBaseParameters, parameterSchema, type ParameterInputs } from '../../sim/contracts/parameters';
 import type { SimulationScene } from '../../sim/contracts/worker';
 import { LabToolbar } from '../../ui/LabToolbar';
+import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { PhaseWaveform } from '../../ui/charts/PhaseWaveform';
@@ -107,6 +108,7 @@ export function FixedSpeedLoadLab() {
           referenceRad={Number(frame.point.algebraic.referenceAngle)} frequencyHz={data.machineFrequency!}
           simulatedTime={frame.point.time} tick={frame.tick} />
       </section>}
+      <CapabilityPanel frame={frame} key={runKey + '-capability'} />
     </section>
   );
 }

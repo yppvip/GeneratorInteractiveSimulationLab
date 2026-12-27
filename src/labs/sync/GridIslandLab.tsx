@@ -7,6 +7,7 @@ import { LabToolbar } from '../../ui/LabToolbar';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { TrendPanel } from '../../ui/charts/TrendPanel';
+import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
 import { SyncScope } from './SyncScope';
 
 const { fieldCurrentCommand, shaftSpeedCommand, demoDriveTorque, gateCommand, loadResistance,
@@ -94,6 +95,7 @@ export function GridIslandLab({ grid }: { grid: boolean }) {
         </section>
       </div>
       <TrendPanel simulation={simulation} modelId={scene.modelId} />
+      <CapabilityPanel frame={frame} key={runKey} />
       {grid && <p className="control-hint">圆转子 · 平衡基波相量。开路时源侧恒速，合闸后由轴转矩驱动。功率跳变按相量重算，省略开关冲击和时延。</p>}
     </>
   );

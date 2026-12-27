@@ -1,0 +1,31 @@
+.capability-panel { margin-top: 16px; }
+.capability-panel > button { color: #00695f; font-weight: 600; }
+.capability-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.capability-charts section { min-width: 0; padding: 14px; background: #f5f9fa; border-radius: 10px; }
+.capability-charts section h3 { margin-bottom: 4px; }
+.reference-chart { width: 100%; max-width: 400px; aspect-ratio: 1; margin: 4px auto; cursor: crosshair; overflow: hidden; }
+.reference-live { font-weight: 600; color: #a84816; overflow-wrap: anywhere; }
+.reference-slider { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.reference-slider input { flex: 1; min-width: 100px; accent-color: #007b72; }
+.reference-legend { list-style: none; padding: 0; margin: 8px 0; }
+.reference-legend li::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+  width: 24px;
+  border-top: 2px solid #007b72;
+}
+.reference-legend li:nth-child(2)::before { border-top: 2px dashed #415fb3; }
+.reference-legend li:nth-child(3)::before { border-top: 2px dotted #8a5016; }
+@media (max-width: 760px) {
+  .capability-charts { grid-template-columns: minmax(0, 1fr); }
+  .capability-panel, .capability-charts section { padding: 10px; }
+}

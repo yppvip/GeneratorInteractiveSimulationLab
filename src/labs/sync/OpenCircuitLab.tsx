@@ -4,6 +4,7 @@ import { parameterSchema } from '../../sim/contracts/parameters';
 import type { SimulationScene } from '../../sim/contracts/worker';
 import { synchronousSpeedRpm } from '../../sim/math/perUnit';
 import { LabToolbar } from '../../ui/LabToolbar';
+import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { MagneticScene } from './MagneticScene';
@@ -60,6 +61,7 @@ export function OpenCircuitLab() {
           <Metric label="参考相位" unit="rad" value={frame ? Number(frame.point.algebraic.displayPhase) : null} precision={6} />
         </section>
       </div>
+      <CapabilityPanel frame={frame} key={runKey} />
     </section>
   );
 }

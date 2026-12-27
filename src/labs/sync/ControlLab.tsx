@@ -10,6 +10,7 @@ import { SectionView } from '../hydro/SectionView';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { TrendPanel } from '../../ui/charts/TrendPanel';
+import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
 import { disturbancePatches } from './disturbances';
 import './control.css';
 
@@ -164,6 +165,7 @@ function DynamicWorkbench({ preset }: { preset: Preset }) {
         </div>
       </>}
       <TrendPanel simulation={simulation} modelId={scene.modelId} />
+      <CapabilityPanel frame={frame} key={runKey} />
     </>
   );
 }
