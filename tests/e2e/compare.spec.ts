@@ -1,5 +1,44 @@
 import { expect, test } from '@playwright/test';
 
+test('P09 课程样例复验励磁、转速、滑差与机端功率', async ({ page }) => {
+  await page.goto('/#/compare');
+  const course = page.locator('.compare-course');
+  await course.locator('summary').first().click();
+  const chart = course.getByRole('figure', { name: '机端功率对照' });
+  const machines = page.locator('.compare-machine');
+  const rows = [
+    ['低于同步速', '1470.000', '2.000', '100.000', '250.000', '3.939', '-7.082', '-0.988', '-4.423'],
+    ['同步点', '1500.000', '0.000', '100.000', '250.000', '3.939', '-0.021', '-0.988', '-3.205'],
+    ['高于同步速', '1530.000', '-2.000', '100.000', '250.000', '3.939', '7.203', '-0.988', '-4.683'],
+    ['提高励磁', '1530.000', '-2.000', '109.933', '250.105', '4.069', '7.203', '-0.255', '-4.683'],
+  ];
+  for (const [name, speed, slip, field, rpm, ...powers] of [...rows, rows[3]]) {
+    const button = course.getByRole('button', { name: new RegExp(name) });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(chart).toHaveAttribute('data-tick', '500');
+    await expect(page.locator('.machine-compare')).toHaveAttribute('data-applied-tick', '0');
+    await expect(chart.locator('output')).toHaveText(powers);
+    await expect(machines.first()).toContainText(field + 'A');
+    await expect(machines.first()).toContainText(rpm + 'rpm');
+    await expect(machines.last()).toContainText(speed + 'rpm');
+    await expect(machines.last()).toContainText(slip + '%');
+    const bar = chart.locator('.compare-axis > div').nth(1);
+    expect(await bar.evaluate(node => parseFloat(node.style.left) < 50)).toBe(Number(powers[1]) < 0);
+    if (name === '同步点') {
+      await expect(course).toContainText('折算转子电流 0.000000 pu');
+      await expect(course).toContainText('磁化支路吸收 3.082 Mvar');
+    }
+  }
+  await course.getByText('查看解释与应用范围').click();
+  await expect(course).toContainText('强网直连');
+  await page.setViewportSize({ width: 375, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: '单步' }).click();
+  await expect(chart).toHaveAttribute('data-tick', '501');
+  await expect(course.locator('.compare-result')).toBeEmpty();
+});
+
 test('TC-UI03 同步播放、共同边界、独立复位与追赶', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

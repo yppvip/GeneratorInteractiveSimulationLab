@@ -595,6 +595,34 @@ TC-PERF 使用 `node tests/e2e/experiment-performance.ts chrome compare` 和 `no
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 400/400、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 136/136 通过。Chrome 和 Edge 各 68 项。
 
+## P09-T04 异步与对比课程验收
+
+2026-12-29，Windows、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。基线提交 3f8e94a。运行 `tests/integration/compare-session.test.ts` 9 项，`tests/e2e/compare.spec.ts` 每个浏览器 3 项。
+
+四组样例使用 `src/presets/compare-generators.json`，同步机 sync-dynamic v1（12 对极，手动励磁、调差调速、导叶初值 0.4），鼠笼机 induction-cage v1（2 对极，强网直连）。共同强网为 50 Hz、6.3 kV、10 MVA，初相 0，步长 2 ms。每次复位双机后在 tick 0 施加两侧给定。双方各记录 1 条生效事件和 11 个样本，在 tick 500 暂停。下面为 1 s 的实测值，P/Q 以机端送出为正。
+
+| 样例 | 励磁给定 A | 实际励磁 A | 同步机 rpm | 同步机 P MW | 同步机 Q Mvar | 鼠笼机 rpm | 滑差 % | 鼠笼机 P MW | 鼠笼机 Q Mvar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 低于同步速 | 100 | 100.000 | 250.000 | 3.939 | −0.988 | 1470 | +2 | −7.082 | −4.423 |
+| 同步点 | 100 | 100.000 | 250.000 | 3.939 | −0.988 | 1500 | 0 | −0.021 | −3.205 |
+| 高于同步速 | 100 | 100.000 | 250.000 | 3.939 | −0.988 | 1530 | −2 | 7.203 | −4.683 |
+| 提高励磁 | 110 | 109.933 | 250.105 | 4.069 | −0.255 | 1530 | −2 | 7.203 | −4.683 |
+
+按 nₛ=60f/p 和 s=(nₛ−n)/nₛ 核对同步速与滑差。按 S=SᵦVpuIpu* 核对机端功率。同步点折算转子电流为 0，磁化支路吸收 Sᵦ|Vgap|²/Xm=3.082 Mvar，机端吸收 3.205 Mvar，差额为定子漏抗无功。手动励磁阶跃按 If=100+10(1−exp(−t/0.2)) A 得 109.93262053 A，积分误差小于 10⁻⁷ A。最后两组鼠笼机数据完全一致，同步机无功吸收减少约 0.733 Mvar。1 s 时同步机仍在动态响应中。
+
+P09 阶段门禁通过。TC-M13 核对三种滑差、铜损和功率方向。TC-UI03 核对单侧复位、代际隔离和共同操作。同一励磁样例交换回包顺序后复跑，两侧末帧读数完全一致。Chrome、Edge 复验四组读数、功率条方向及重复操作。另检查 1280、375、360 px 课程布局。鼠笼机课程限定强网直连、给定转速及 ±10% 滑差。
+
+TC-PERF 使用 `node tests/e2e/experiment-performance.ts chrome compare` 和 `node tests/e2e/experiment-performance.ts msedge compare`。Windows x64 10.0.26200，Intel Core i5-9400F，6 逻辑核，15.96 GiB。产物 index-BjZiw-aT.js、simulation.worker-B_6UKF6H.js。双视图 1280×720、1×，每侧 12 次共同设定，课程折叠。帧间隔及控件响应 p95 分别限 33、150 ms。
+
+| 浏览器 | 60 s 首帧 tick | 耗时 ms | 双侧结束 tick | 每侧样本 | 帧数 | 帧间隔 p95 ms | 控件 p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chrome 159.0.8154.113 | 29994 | 60038.8 | 30010 | 601 | 3580 | 16.9 | 17.0 |
+| Edge 159.0.4402.78 | 29996 | 60044.5 | 30013 | 601 | 3586 | 16.9 | 17.6 |
+
+两侧结束 tick 一致，无落后保护。每侧 601 个样本、12 条事件。双侧发布受较慢一侧的确认时间限制。全套回归包含 600 s 单机有限状态及 6000 条历史容量核验。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 401/401、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 138/138 通过。Chrome 和 Edge 各 69 项。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

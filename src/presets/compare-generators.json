@@ -1,0 +1,20 @@
+{
+  "base": {
+    "basePower": 10,
+    "baseLineVoltage": 6.3,
+    "baseFrequency": 50,
+    "gridFrequency": 50,
+    "gridLineVoltage": 1,
+    "gridInitialPhase": 0,
+    "simulationStep": 2
+  },
+  "sync": { "polePairs": 12, "fieldCurrentCommand": 100, "avrMode": "manual" },
+  "cage": { "polePairs": 2, "inductionSpeedCommand": 1530 },
+  "observationTick": 500,
+  "samples": [
+    { "name": "低于同步速", "fieldCurrentCommand": 100, "inductionSpeedCommand": 1470 },
+    { "name": "同步点", "fieldCurrentCommand": 100, "inductionSpeedCommand": 1500 },
+    { "name": "高于同步速", "fieldCurrentCommand": 100, "inductionSpeedCommand": 1530 },
+    { "name": "提高励磁", "fieldCurrentCommand": 110, "inductionSpeedCommand": 1530 }
+  ]
+}

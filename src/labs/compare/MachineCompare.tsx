@@ -8,6 +8,7 @@ import { ParameterField } from '../../ui/ParameterField';
 import { SimulationToolbar } from '../../ui/SimulationToolbar';
 import { SlipScene } from '../induction/SlipScene';
 import { MagneticLayers } from '../sync/MagneticScene';
+import { CompareCourse } from './CompareCourse';
 import './compare.css';
 
 type View = ReturnType<CompareSession['getSnapshot']>;
@@ -23,7 +24,7 @@ function Machine({ side, view, session }: { side: 'sync' | 'cage'; view: View; s
   const sync = side === 'sync';
   const name = sync ? '同步机' : '鼠笼异步机';
   const ns = synchronousSpeedRpm(gridFrequency, inputs.polePairs!);
-  const disabled = view.aligning || !!view.error;
+  const disabled = view.aligning || !!view.error || (view.lesson && view.lesson.stage !== 'result');
   const gaps = missingIntervals(history, tick, Math.max(view.sync.current!.clock.tick, view.cage.current!.clock.tick));
   const time = (t: number) => (t * simulationStep / 1000).toFixed(3);
   return (
@@ -93,7 +94,7 @@ export function MachineCompare() {
       {ready && <>
         <div className="compare-actions">
           {aligned ? <>
-            <button onClick={apply} disabled={!!error}>同步施加 {fieldTarget} A / {speedTarget} rpm</button>
+            <button onClick={apply} disabled={!!error || (view.lesson && view.lesson.stage !== 'result')}>同步施加 {fieldTarget} A / {speedTarget} rpm</button>
             {appliedTick !== null && <span>双机已在 tick {appliedTick} 生效</span>}
             <Difference sync={sync.current!.frame!} cage={cage.current!.frame!} />
           </> : <>
@@ -101,6 +102,7 @@ export function MachineCompare() {
             <span>{aligning ? '正在追赶' : '两侧时刻不同，待对齐后比较功率差。'}</span>
           </>}
         </div>
+        <CompareCourse session={session} view={view} />
         <div className="compare-grid">
           <Machine side="sync" view={view} session={session} />
           <Machine side="cage" view={view} session={session} />

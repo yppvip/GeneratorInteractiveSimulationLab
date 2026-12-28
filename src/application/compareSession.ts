@@ -1,19 +1,19 @@
 import { cageScene } from '../models/induction/cageModel';
 import { guides } from '../presets/experiments';
+import course from '../presets/compare-generators.json';
 import type { ModelFrame, ModelInputs } from '../sim/contracts/model';
 import type { SimulationAction, SimulationScene } from '../sim/contracts/worker';
 import { MAX_TICKS_PER_BATCH, SimulationClock } from '../sim/core/clock';
 import type { HistoryRows } from '../sim/core/history';
 import { SimBridge } from './simBridge';
 
-export const compareBase = {
-  basePower: 10, baseLineVoltage: 6.3, baseFrequency: 50, gridFrequency: 50,
-  gridLineVoltage: 1, gridInitialPhase: 0, simulationStep: 2,
-} as const;
+export const compareBase = course.base;
+type Sample = typeof course.samples[number];
+type Lesson = { sample: Sample; stage: 'reset' | 'apply' | 'advance' | 'result' };
 const grid = guides['sync-dynamic:grid'].scene;
 export const compareScenes = {
-  sync: { ...grid, inputs: { ...grid.inputs, ...compareBase, avrMode: 'manual' }, trackHistory: true },
-  cage: { ...cageScene, inputs: { ...cageScene.inputs, ...compareBase }, trackHistory: true },
+  sync: { ...grid, inputs: { ...grid.inputs, ...compareBase, ...course.sync, avrMode: 'manual' }, trackHistory: true },
+  cage: { ...cageScene, inputs: { ...cageScene.inputs, ...compareBase, ...course.cage }, trackHistory: true },
 } satisfies Record<string, SimulationScene>;
 
 type Side = keyof typeof compareScenes;
@@ -52,6 +52,7 @@ export class CompareSession {
   private pending: Request[] = [];
   private queued?: Changes;
   private aligning = false;
+  private lesson?: Lesson;
   private error: string | null = null;
   private appliedTick: number | null = null;
   private view: ReturnType<CompareSession['read']>;
@@ -82,6 +83,7 @@ export class CompareSession {
       this.pending = [];
       this.queued = undefined;
       this.aligning = false;
+      this.lesson = undefined;
       this.error = null;
       this.appliedTick = null;
       this.clock.reset();
@@ -98,7 +100,7 @@ export class CompareSession {
       && sync.current!.clock.stepMs === cage.current!.clock.stepMs;
     return {
       sync, cage, clock, ready, aligned, busy: this.pending.length > 0, aligning: this.aligning,
-      appliedTick: this.appliedTick, error: this.error,
+      appliedTick: this.appliedTick, error: this.error, lesson: this.lesson,
     };
   }
 
@@ -127,6 +129,9 @@ export class CompareSession {
     if (this.error) {
       this.queued = undefined;
       this.aligning = false;
+      this.lesson = undefined;
+    } else if (this.lesson && this.lesson.stage !== 'result') {
+      this.continueLesson(this.lesson);
     } else if (this.aligning) {
       this.catchUp();
     } else if (this.queued) {
@@ -166,13 +171,14 @@ export class CompareSession {
       }
     }
     if (this.pending.length) {
-      this.view = { ...this.view, busy: true, aligning: this.aligning };
+      this.view = { ...this.view, busy: true, aligning: this.aligning, lesson: this.lesson };
       this.listeners.forEach(listener => listener());
     }
   }
 
   play() {
     if (!this.view.aligned || this.view.busy || this.error || !this.clock.play().accepted) return;
+    this.lesson = undefined;
     this.publish();
     this.pump();
   }
@@ -202,6 +208,7 @@ export class CompareSession {
 
   step() {
     if (this.view.aligned && !this.pending.length && !this.error && this.clock.singleStep(() => ({ ok: true })).accepted) {
+      this.lesson = undefined;
       this.advance(1);
     }
   }
@@ -213,7 +220,8 @@ export class CompareSession {
 
   apply(changes: Changes) {
     if (!this.view.ready || this.error || this.aligning || (!this.view.aligned && changes.sync && changes.cage)) return;
-    if (this.pending.some(request => request.action.type === 'reset')) return;
+    if (this.pending.some(request => request.action.type === 'reset') || (this.lesson && this.lesson.stage !== 'result')) return;
+    this.lesson = undefined;
     if (this.pending.length) {
       this.queued = { ...this.queued, ...changes };
     } else {
@@ -233,8 +241,13 @@ export class CompareSession {
   }
 
   reset(side?: Side) {
+    this.restart(side);
+  }
+
+  private restart(side?: Side, sample?: Sample) {
     if (this.pending.length) return;
     this.pause();
+    this.lesson = sample ? { sample, stage: 'reset' } : undefined;
     this.appliedTick = null;
     if (!side) this.error = null;
     if (!side || sides.some(other => other !== side && this.view[other].current?.clock.tick === 0)) {
@@ -243,6 +256,32 @@ export class CompareSession {
     }
     const targets = side ? [side] : sides;
     this.dispatch(targets.map(side => ({ side, targetTick: 0, action: { type: 'reset' } })));
+  }
+
+  runSample(sample: Sample) {
+    if (!this.view.ready || this.pending.length || this.error || this.clock.snapshot.status === 'running') return;
+    this.restart(undefined, sample);
+  }
+
+  // Each phase starts only after both Workers have acknowledged the preceding one.
+  private continueLesson({ sample, stage }: Lesson) {
+    if (stage === 'reset') {
+      this.lesson = { sample, stage: 'apply' };
+      this.schedule({
+        sync: { fieldCurrentCommand: sample.fieldCurrentCommand },
+        cage: { inductionSpeedCommand: sample.inductionSpeedCommand },
+      });
+      return;
+    }
+    const remaining = course.observationTick - this.clock.snapshot.tick;
+    if (remaining === 0) {
+      this.lesson = { sample, stage: 'result' };
+      return;
+    }
+    this.lesson = { sample, stage: 'advance' };
+    const ticks = Math.min(remaining, MAX_TICKS_PER_BATCH);
+    for (let i = 0; i < ticks; i++) this.clock.singleStep(() => ({ ok: true }));
+    this.advance(ticks);
   }
 
   align() {

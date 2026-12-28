@@ -3,9 +3,11 @@ import { CompareSession, compareBase, compareScenes, missingIntervals, powerDiff
 import { SnapshotStore } from '../../src/application/snapshotStore';
 import { dynamicModel } from '../../src/labs/sync/dynamicModel';
 import { cageModel } from '../../src/models/induction/cageModel';
+import course from '../../src/presets/compare-generators.json';
 import type { ModelDescriptor } from '../../src/sim/contracts/model';
 import type { SimulationAction, SimulationScene, WorkerSnapshot } from '../../src/sim/contracts/worker';
 import { MAX_TICKS_PER_BATCH } from '../../src/sim/core/clock';
+import { magnitude, type Complex } from '../../src/sim/math/complex';
 import { SimulationRuntime } from '../../src/sim/worker/runtime';
 import { setup } from '../fixtures/rotor';
 
@@ -52,6 +54,59 @@ function pair() {
 }
 
 const change = { sync: { fieldCurrentCommand: 110 }, cage: { inductionSpeedCommand: 1500 } };
+
+test('P09 门禁，四组样例在相同初值和共同边界下重复得到相同末帧', () => {
+  const { session, read, sync, cage, stop } = pair();
+  const results = course.samples.map(sample => {
+    session.runSample(sample);
+    while (sync.messages.length && cage.messages.length) {
+      sync.deliver();
+      expect(read().lesson?.stage).not.toBe('result');
+      cage.deliver();
+    }
+    const { lesson, clock, appliedTick } = read();
+    expect(lesson).toEqual({ sample, stage: 'result' });
+    expect(clock).toMatchObject({ status: 'paused', tick: 500, simulatedTime: 1 });
+    expect(appliedTick).toBe(0);
+    for (const side of [read().sync, read().cage]) {
+      expect(side.history.events).toHaveLength(1);
+      expect(side.history.events[0]).toMatchObject({ outcome: { status: 'applied', appliedTick: 0 } });
+      expect(side.history.samples).toHaveLength(11);
+      expect(side.current!.frame!.tick).toBe(500);
+    }
+    const a = read().sync.current!.frame!;
+    const b = read().cage.current!.frame!;
+    const field = 100 + (sample.fieldCurrentCommand - 100) * (1 - Math.exp(-1 / 0.2));
+    expect(a.data.fieldCurrent).toBeCloseTo(field, 7);
+    expect(b.data.slip).toBeCloseTo((1500 - sample.inductionSpeedCommand) / 1500, 10);
+    expect(b.data.reactivePower).toBeLessThan(0);
+    const { terminalCurrent: i, terminalVoltage: v } = a.data;
+    expect(a.data.activePower).toBeCloseTo(10 * (v!.re * i!.re + v!.im * i!.im), 9);
+    expect(a.data.reactivePower).toBeCloseTo(10 * (v!.im * i!.re - v!.re * i!.im), 9);
+    expect(Number(b.point.algebraic.magnetizingReactivePower)).toBeCloseTo(
+      magnitude(b.point.algebraic.airGapVoltage as Complex) ** 2 / b.point.context.inputs.inductionMagnetizingX!, 10);
+    return { a: a.data, b: b.data };
+  });
+  expect(results[0].a).toEqual(results[2].a);
+  expect(results[0].b.activePower).toBeLessThan(0);
+  expect(results[1].b.referredRotorCurrent).toEqual({ re: 0, im: 0 });
+  expect(results[1].b.activePower).toBeLessThan(0);
+  expect(results[2].b.activePower).toBeGreaterThan(0);
+  expect(results[3].b).toEqual(results[2].b);
+  expect(results[3].a.reactivePower).toBeGreaterThan(results[2].a.reactivePower!);
+  session.runSample(course.samples[3]);
+  while (sync.messages.length && cage.messages.length) {
+    cage.deliver();
+    sync.deliver();
+  }
+  expect(read().sync.current!.frame!.data).toEqual(results[3].a);
+  expect(read().cage.current!.frame!.data).toEqual(results[3].b);
+  session.step();
+  sync.deliver();
+  cage.deliver();
+  expect(read().lesson).toBeUndefined();
+  stop();
+});
 
 test('M07/10/13 同一强网基准，按各自极对数算同步速，机端功率按送出为正比较', () => {
   const { read, stop } = pair();

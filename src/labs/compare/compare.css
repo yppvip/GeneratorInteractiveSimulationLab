@@ -37,13 +37,38 @@
 .compare-detail svg { width: 100%; max-width: 240px; }
 .compare-detail .lab-visual p, .compare-gap { font-size: 13px; }
 .compare-gap { margin-top: 8px; color: #8a4b10; }
+.compare-course { margin-bottom: 16px; font-size: 15px; }
+.compare-course summary { cursor: pointer; font-weight: 600; color: #00695f; }
+.compare-course p { margin: 8px 0; }
+.compare-samples { display: flex; flex-wrap: wrap; gap: 8px; }
+.compare-samples button { background: #eef4f6; padding: 6px 12px; border-radius: 7px; }
+.compare-samples button[aria-pressed="true"] { background: #00695f; color: white; }
+.compare-result:empty { display: none; }
+.compare-chart {
+  margin: 12px 0;
+  padding: 12px;
+  background: #f5f9fa;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  font-variant-numeric: tabular-nums;
+}
+.compare-chart figcaption { grid-column: 1 / -1; font-size: 14px; color: #506676; }
+.compare-power h3 { margin: 0; }
+.compare-bar { display: grid; grid-template-columns: auto 1fr 5em; align-items: center; gap: 8px; }
+.compare-bar span, .compare-course strong { font-size: 15px; }
+.compare-bar output { text-align: right; }
+.compare-axis { height: 14px; position: relative; background: #dee7eb; }
+.compare-axis::after { content: ""; position: absolute; left: 50%; height: 100%; border-left: 1px solid #34596b; }
+.compare-axis > div { height: 100%; position: absolute; background: #00796f; }
+.compare-bar:last-child .compare-axis > div { background: #4166a4; }
 @media (max-width: 1024px) {
   .compare-detail { grid-template-columns: minmax(0, 1fr); }
   .compare-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .compare-delta { margin-left: 0; }
 }
 @media (max-width: 740px) {
-  .compare-grid { grid-template-columns: minmax(0, 1fr); }
+  .compare-grid, .compare-chart { grid-template-columns: minmax(0, 1fr); }
   .compare-machine { padding: 12px; }
   .compare-readings .metric-value { font-size: 17px; }
 }
