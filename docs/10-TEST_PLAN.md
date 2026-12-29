@@ -633,6 +633,18 @@ TC-UI01 与 P10 入口检查使用 `tests/e2e/wind-routes.spec.ts` 和 `tests/e2
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 401/401、`pnpm.cmd build`、`pnpm.cmd test:e2e --workers=2` 142/142 通过。Chrome 和 Edge 各 71 项。
 
+## P10-T02 风轮和 DFIG 多端口、dq 契约
+
+2026-12-29，Windows x64、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。基线提交 9a09510。
+
+`pnpm.cmd exec vitest run tests/unit/port-contract.test.ts` 10 项通过。夹具统一使用 tick 25、0.05 s，三相基准 10 MVA、6.3 kV、50 Hz、2 对极。机械轴采用 rad/s、N·m、W。转子端分别输入和输出 1 MW，定子送出 8 MW，直流端 1000 V、±1000 A，0.02 F 电容储能 10000 J。RSC 功率指令和 GSC 直流电压指令覆盖平均值与 PWM 标识、限流和参考帧。
+
+风轮夹具取 10 m/s、1.2 kg/m³、100 m²、5 m、12 rad/s、Cp=0.4，叶尖速比 6，轴端 2000 N·m、24 kW。零风速返回空叶尖速比和零功率。夹具只验证接口数据。
+
+相 RMS 电压 1 pu、电流 0.8−j0.2 pu 经 ABC 显式转换后，dq0 的 d 轴电压为 6300 V，P=8 MW、Q=2 Mvar。四个角度下 ABC 往返及含零序的功率核验通过，三相点积 −5 W。拒绝跨域直连、故障端口、不同基准、参考系、角度或时刻。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 411/411、`pnpm.cmd build`、`pnpm.cmd test:e2e --workers=2` 142/142 通过。Chrome 和 Edge 各 71 项。端口测试在 Node 中执行，浏览器复验原有实验及风电入口。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
