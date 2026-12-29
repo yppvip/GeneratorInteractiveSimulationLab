@@ -749,6 +749,18 @@ TC-D01、TC-D02 通过。PID 末频偏差约 1.1e−6 Hz，短水柱调差静差
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 423/423、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 148/148 通过。Chrome 和 Edge 各 74 项。K12 原生隐藏复验按用户安排延期。
 
+## P11-T04 用户及开发文档与最终交付
+
+2026-12-29，基线 f5bf6ed，Windows x64 25H2，Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7、Playwright 1.66.0。运行包 0.1.0，模型版本 1，2 ms 步长。版本、文件及验收分组见[交付索引](DELIVERY.md)。
+
+全套 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 423/423、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 148/148 通过。Chrome 159.0.8154.113、Edge 159.0.4402.78 各 74 项。TC-PERF 采用相同构建的 P11-T02 实测数据，600 s 可控时钟测试随全套回归复跑。
+
+独立重新解压 P11-T03 运行包，核对 10 项 SHA-256，静态资源与工作区重新构建结果一致。设置 `GIS_RELEASE_DIR` 指向解压目录，执行 `pnpm.cmd test:e2e tests/e2e/offline-release.spec.ts tests/e2e/experiment-session.spec.ts tests/e2e/experiment-export.spec.ts tests/e2e/compare.spec.ts --workers=2`，16/16 通过。两个浏览器均加载 7 个静态资源，外部请求尝试与页面错误均为零。
+
+按用户指南在解压目录启动 127.0.0.1:4173。Chrome 水力台将导叶改为 0.35，流量 8.750 m³/s、可用轴功率 3.4764188 MW。单步保存并导出 JSON，在 Edge 导入重放至 tick 1，再单步至 tick 2，流量保持 8.750 m³/s。两渠道均复验提高励磁样例，tick 500 时同步机 P/Q 为 4.069 MW、−0.255 Mvar，鼠笼机为 7.203 MW、−4.683 Mvar。
+
+核对源码与交付目录的本地 Markdown 链接和标题锚点。运行包与交付清单逐文件核验。K12 原生隐藏延期，外网隔离仅验证浏览器请求。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

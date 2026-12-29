@@ -2,11 +2,13 @@
 
 Generator Interactive Simulation Lab（GIS Lab）以可验证的物理模型、交互动画和实验任务讲解发电机原理。首期聚焦水轮驱动、同步发电和三相负载。
 
-当前已完成 **P11-T03 Windows 兼容和离线发行包**。已复核 M01–M14、动态工况、双浏览器交互、性能和离线冷启动。从首页进入「风力发电」，可查看风轮、双馈异步机和永磁同步机的计划端口与模型边界。DFIG 测试桩已验证双向能流和 Hydro 兼容性，运行算例需另行立项。单机实验工具栏下方保存记录，再从主导航进入「实验记录」选择 A、B，按时间窗比较读数并导出 CSV 或 JSON。跨浏览器或端口迁移时，在原地址导出完整记录的 JSON，在新地址导入并重放。日常使用固定地址 http://127.0.0.1:4173/。
+**0.1.0 · Windows x64**　Phase 00 至 Phase 11 的 61 项任务已完成。水轮、同步、鼠笼异步机和双机对比实验可运行。风电页展示风轮、DFIG 和 PMSG 接口方案。已验收的范围和待复验事项见[交付索引](docs/DELIVERY.md)。
+
+[用户指南](docs/USER_GUIDE.md) · [开发者指南](docs/DEVELOPER_GUIDE.md) · [验收矩阵与版本](docs/DELIVERY.md)
 
 ## Windows 离线运行
 
-在已安装 Node.js 24.x 和 Chrome 或 Edge 的 Windows 机器上，使用已构建的以下目录即可运行。 发行包 `GIS-Lab-0.1.0-windows-x64.zip` 解压后可按包内 README 校验文件并启动。打包与复验见 [Windows 环境方案](docs/11-ENVIRONMENT_SETUP.md#p11-t03-windows-离线发行)。
+在已安装 Node.js 24.x 和 Chrome 或 Edge 的 Windows 机器上，解压 `GIS-Lab-0.1.0-windows-x64.zip`，按包内 README 校验文件并启动。打包与复验见 [Windows 环境方案](docs/11-ENVIRONMENT_SETUP.md#p11-t03-windows-离线发行)。
 
 ```text
 GIS Lab/
@@ -16,6 +18,7 @@ GIS Lab/
   scripts/
     serve-static.mjs
   README.md
+  SHA256SUMS.txt
 ```
 
 在包含 `dist` 与 `scripts` 的目录打开 PowerShell，执行以下命令。完整路径允许包含空格。
@@ -43,10 +46,10 @@ pnpm.cmd dev
 pnpm.cmd lint
 pnpm.cmd typecheck
 pnpm.cmd test
-pnpm.cmd test:e2e
+pnpm.cmd test:e2e --workers=2 --output "$gisTemp/gis-e2e"
 ```
 
-端到端测试使用本机 Chrome 和 Edge，先构建当前源码，再自动启动 `127.0.0.1:4174` 的独立生产测试服务，并校验单独复制的离线产物。`pnpm.cmd test` 在 Node 中运行单元测试及模型引擎集成测试。运行详情见 [测试计划](docs/10-TEST_PLAN.md#p11-t03-windows-兼容和离线发行包)。
+端到端测试使用本机 Chrome 和 Edge，先构建当前源码，再自动启动 `127.0.0.1:4174` 的独立生产测试服务，并校验单独复制的离线产物。`pnpm.cmd test` 在 Node 中运行单元测试及模型引擎集成测试。运行详情见 [测试计划](docs/10-TEST_PLAN.md#p11-t04-用户及开发文档与最终交付)。
 
 | 文档 | 内容 |
 | --- | --- |
