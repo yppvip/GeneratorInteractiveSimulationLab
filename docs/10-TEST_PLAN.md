@@ -645,6 +645,23 @@ TC-UI01 与 P10 入口检查使用 `tests/e2e/wind-routes.spec.ts` 和 `tests/e2
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 411/411、`pnpm.cmd build`、`pnpm.cmd test:e2e --workers=2` 142/142 通过。Chrome 和 Edge 各 71 项。端口测试在 Node 中执行，浏览器复验原有实验及风电入口。
 
+## P10-T03 公共组件复用与扩展验收
+
+2026-12-29，Windows x64、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。基线提交 4c8cc7e。
+
+`pnpm.cmd exec vitest run tests/integration/dfig-contract.test.ts tests/unit/port-contract.test.ts tests/unit/experiment-export.test.ts` 25 项通过，新增 6 项集成测试。测试使用 dfig-contract-mock v1 和公共 SimulationRuntime，初始储能 1000000 J，C=2 F，额定转速 250 rpm。1 ms 与 2 ms 步长均在 0、50 ms 施加指令，100 ms 结束。
+
+| 时段 ms | 转速 rpm | 滑差 | 定子 kW | 转子 kW | 网侧 kW | 损耗 kW | 储能变化率 kW | 末端储能 J |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0～50 | 255 | −0.02 | 8000 | 200 | 150 | 2 | 48 | 1002400 |
+| 50～100 | 245 | 0.02 | 8000 | −200 | −150 | 2 | −52 | 999800 |
+
+复算轴功率、两侧变流器与直流端口功率、储能和采样时间。每段按 ΔW=(Pr−Pgsc−Ploss)Δt 检查，储能绝对误差小于 10⁻⁸ J。同步速转子功率为零。越界指令拒绝，复位清空历史与队列，旧代际指令失效。生产注册表、预设和导入入口均拒绝测试桩。
+
+Hydro 使用 hydro-workbench v1 和 hydro-rotor v1，2 ms 步长，tick 10 分别设定导叶 0.4 和轴输入 0.05 pu，推进到 tick 100。固定记录 ID 及创建时间，逐项比较扩展前后初始帧、末帧、tick 0/50/100 采样、事件和单位。CSV、JSON 逐字节相同，原记录导入后在扩展注册表重放及复位通过。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 417/417、`pnpm.cmd build`、`pnpm.cmd test:e2e --workers=2` 142/142 通过。Chrome 和 Edge 各 71 项。Phase 10 验收通过，证据限定于端口契约和兼容性。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

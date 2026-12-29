@@ -53,7 +53,7 @@ P09-T03 的 `CompareSession` 连接两个 `SimBridge`，各自保留运行标识
 
 P09-T04 的课程样例复用公共屏障，依次确认双机复位、边界设定和限长步进。观测时刻由预设指定，最后一批只推进剩余步数。双方确认后才显示样例结果，手动修改或重新播放时清除样例标识。
 
-P10-T02 在 `sim/contracts/ports.ts` 定义端口数据，在 `models/wind/contracts.ts` 定义风电模块与显式转换。端口样本携带 tick、时间和单位，模型可按帧检查连接兼容性。当前由测试夹具使用，注册装配安排在 P10-T03。
+P10-T02 在 `sim/contracts/ports.ts` 定义端口数据，在 `models/wind/contracts.ts` 定义风电模块与显式转换。端口样本携带 tick、时间和单位，模型可按帧检查连接兼容性。P10-T03 由 `sim/worker/registry.ts` 统一装配生产模型。风电测试独立调用该工厂并追加 DFIG 测试桩，测试端口读取已提交的快照。
 
 ## 时钟、事件与生命周期
 
