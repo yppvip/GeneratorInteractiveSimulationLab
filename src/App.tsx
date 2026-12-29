@@ -16,18 +16,20 @@ export function App() {
   const records = hash === '#/records';
   const guide = useRef<HTMLDialogElement>(null);
   const page = records ? 'records' : lab?.id;
-  const previous = useRef(page);
+  const previous = useRef({ page, hash });
 
   useEffect(() => {
     document.title = (records ? '实验记录' : lab?.name ?? '发电机原理交互式仿真实验室') + ' · GIS Lab';
-    if (previous.current !== page) {
+    if (previous.current.page !== page) {
       guide.current?.close();
-      const target = records ? 'records-title' : lab ? 'lab-title' : 'entry-' + previous.current;
+      const target = records ? 'records-title' : lab ? 'lab-title' : 'entry-' + previous.current.page;
       document.getElementById(target)?.focus();
       if (page) window.scrollTo(0, 0);
-      previous.current = page;
+    } else if (page === 'wind' && previous.current.hash !== hash) {
+      document.getElementById('wind-title')?.focus();
     }
-  }, [lab, records, page]);
+    previous.current = { page, hash };
+  }, [lab, records, page, hash]);
 
   return (
     <>
@@ -51,7 +53,7 @@ export function App() {
       <main>{records ? <RecordCompare /> : lab ? <LabLayout lab={lab} /> : <Home />}</main>
       <dialog ref={guide} aria-labelledby="guide-title">
         <h2 id="guide-title">使用指南</h2>
-        <p>从首页选择实验室，查看学习目标和计划开放阶段。建议先了解水轮机的机械能转换，再学习同步发电和异步发电。</p>
+        <p>从首页选择实验室。建议先了解水轮机的机械能转换，再学习同步发电和异步发电。风力发电页提供风轮、双馈异步机和永磁同步机的接口方案。</p>
         <p>水轮发电机提供水力计算和独立转子实验。同步发电机提供空载、恒速带载、孤网、并网和动态控制实验。异步发电机可调节转速，观察转子与旋转磁场的相对运动。可用 Tab 选择入口，按 Enter 进入，用浏览器后退键返回。</p>
         <form method="dialog"><button>关闭</button></form>
       </dialog>

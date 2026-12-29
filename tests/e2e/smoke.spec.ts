@@ -32,7 +32,7 @@ test('键盘访问全部入口，刷新和返回时保留导航位置', async ({
     else if (title === '同步发电机') await expect(page.getByRole('region', { name: '同步机空载实验' })).toBeVisible();
     else if (title === '异步发电机') await expect(page.getByRole('region', { name: '鼠笼异步机实验' })).toBeVisible();
     else if (title === '发电机对比') await expect(page.getByRole('region', { name: '双机对比实验' })).toBeVisible();
-    else await expect(page.getByText(/预留入口/)).toBeVisible();
+    else await expect(page.getByRole('navigation', { name: '风电分支' })).toBeVisible();
     await page.reload();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.goBack();

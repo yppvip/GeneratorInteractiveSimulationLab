@@ -1,0 +1,8 @@
+.wind-lab .tabs { margin: 18px 0; border-bottom: 1px solid #dee7eb; padding-bottom: 16px; }
+.wind-lab .tabs a { background: #f5f8fa; }
+.wind-lab .tabs [aria-current] { background: #d8f2eb; font-weight: 600; }
+.wind-lab article { max-width: 72ch; }
+.wind-lab h2 { margin: 0; }
+.wind-lab h3 { margin: 20px 0 6px; font-size: 16px; }
+.wind-lab .wind-status { margin: 6px 0 16px; font-size: 14px; color: #006f68; }
+.wind-lab ul { margin: 0; padding-left: 1.25em; display: flex; flex-wrap: wrap; gap: 4px 32px; }

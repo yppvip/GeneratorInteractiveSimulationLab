@@ -623,6 +623,16 @@ TC-PERF 使用 `node tests/e2e/experiment-performance.ts chrome compare` 和 `no
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 401/401、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 138/138 通过。Chrome 和 Edge 各 69 项。
 
+## P10-T01 风电导航、DFIG 与 PMSG 入口
+
+2026-12-29，Windows x64、Node 24.16.0、pnpm 12.15.0、Vitest 4.1.7。基线提交 e65d59f。
+
+TC-UI01 与 P10 入口检查使用 `tests/e2e/wind-routes.spec.ts` 和 `tests/e2e/smoke.spec.ts`，每个浏览器 5 项。首页键盘进入 #/wind 后默认显示风轮。Tab 和 Shift+Tab 切换分支，Enter 激活，后退和前进恢复分支选择与标题焦点，返回首页恢复入口焦点。逐一验证 #/wind/turbine、#/wind/dfig、#/wind/pmsg 直达及刷新，未知分支回到首页。
+
+验证 1280×720、768×900、375×900 无横向溢出。各分支显示 Phase 10、接口预留、方案版本 1、计划端口和模型边界。页面无 Worker、仿真工具栏、读数或画布。任务仅涉及导航与静态描述，数学核验和仿真性能测试不适用。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 401/401、`pnpm.cmd build`、`pnpm.cmd test:e2e --workers=2` 142/142 通过。Chrome 和 Edge 各 71 项。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。

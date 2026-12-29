@@ -2,6 +2,8 @@
 
 Phase 10 交付导航、模块能力描述、类型契约、装配样例及测试桩。运行中的 DFIG、PMSG、变流器与风轮算例各自等待后续立项。
 
+P10-T01 入口为 `#/wind`，默认显示风轮。分支地址为 `#/wind/turbine`、`#/wind/dfig`、`#/wind/pmsg`。版本 1 标识场景描述，计划端口仅供教学浏览。
+
 ```mermaid
 flowchart LR
   Wind["风速 / β"] --> Turbine["风轮与轴系"]
