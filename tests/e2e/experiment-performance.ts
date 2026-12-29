@@ -27,6 +27,14 @@ async function prepare(page: Page, url: string) {
 }
 
 async function measure(page: Page, offset: number) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Performance.enable');
+  const resources = async () => {
+    const { metrics } = await session.send('Performance.getMetrics');
+    const value = (name: string) => metrics.find(metric => metric.name === name)!.value;
+    return { heapBytes: value('JSHeapUsedSize'), nodes: value('Nodes'), workers: page.workers().length };
+  };
+  const before = await resources();
   const result = await page.evaluate(async offset => {
     const lab = document.querySelector<HTMLElement>('.machine-compare');
     const common = lab?.querySelector<HTMLButtonElement>('.compare-actions button');
@@ -34,6 +42,13 @@ async function measure(page: Page, offset: number) {
     const gate = document.querySelector<HTMLInputElement>('.control-panel input[type=number]')!;
     const response = document.querySelector<HTMLElement>('.control-response')!;
     const play = document.querySelector<HTMLButtonElement>('.toolbar-play')!;
+    const views = [...document.querySelectorAll<HTMLElement>(lab
+      ? '.compare-machine, .slip-scene'
+      : '.control-actions, .control-panel[data-tick], .section-view, .energy-flow, .trend-panel, .capability-charts [data-tick]')];
+    const time = document.querySelector('.toolbar-time')!;
+    let mismatches = 0;
+    let publications = 0;
+    let previousTick = -1;
     const intervals: number[] = [];
     const latencies: number[] = [];
     const start = performance.now();
@@ -52,6 +67,12 @@ async function measure(page: Page, offset: number) {
       last = now;
       hidden ||= document.hidden;
       const tick = Number(panel.dataset.tick);
+      if (tick !== previousTick) {
+        publications++;
+        if (tick < previousTick || views.some(view => Number(view.dataset.tick) !== tick)
+          || time.textContent !== 't = ' + (tick * 0.002).toFixed(3) + ' s') mismatches++;
+        previousTick = tick;
+      }
       if (expected && (lab ? lab.dataset.appliedTick !== expected : response.textContent?.includes('目标 ' + expected))) {
         latencies.push(now - submitted);
         expected = '';
@@ -77,7 +98,7 @@ async function measure(page: Page, offset: number) {
       }
     }
     play.click();
-    return { intervals, latencies, hidden, elapsed: last - start, firstTick };
+    return { intervals, latencies, hidden, elapsed: last - start, firstTick, mismatches, publications, views: views.length };
   }, offset);
   await page.getByText('已暂停', { exact: true }).waitFor();
   const panel = page.locator(compare ? '.compare-machine' : '.trend-panel').first();
@@ -92,12 +113,17 @@ async function measure(page: Page, offset: number) {
     assert.equal(Number(await other.getAttribute('data-events')), events);
   }
   const summary = {
+    offset, before, after: await resources(), views: result.views, publications: result.publications, mismatches: result.mismatches,
     elapsedMs: result.elapsed, tickAt60s: result.firstTick, tick, samples, events,
     frames: result.intervals.length, frameP95: p95(result.intervals), controls: result.latencies.length,
     controlP95: p95(result.latencies), hidden: result.hidden,
   };
   console.log(JSON.stringify(summary));
   assert.equal(result.hidden, false);
+  assert.equal(result.mismatches, 0);
+  assert.equal(result.views, compare ? 3 : 9);
+  assert.equal(summary.before.workers, compare ? 2 : 1);
+  assert.equal(summary.after.workers, summary.before.workers);
   assert.ok(tick >= 30000);
   assert.equal(samples, Math.floor(tick / 50) + 1);
   assert.equal(events, 12);
