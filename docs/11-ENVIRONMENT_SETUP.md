@@ -169,3 +169,25 @@ node ./scripts/serve-static.mjs --host 127.0.0.1 --port 4173 --root dist
 - 2026-12-19 已在 SoftEnv 含空格的新目录上验证冻结离线安装，复用 148 个缓存包，下载 0 个，构建通过，锁文件及全部 3 个产物文件 SHA-256 与源码工作区一致。
 - Chrome 和 Edge 均完成独立产物的冷启动与回环路径检查。验收条件与命令见 [P01-T06 测试记录](10-TEST_PLAN.md#p01-t06-回环服务与基础离线验收)。
 
+## P11-T03 Windows 离线发行
+
+版本 0.1.0，运行端使用 Windows x64、Node 24.x 和 Chrome 或 Edge。交付文件为 `GIS-Lab-0.1.0-windows-x64.zip`。解压后的 `GIS Lab` 目录含 `dist/`、`scripts/serve-static.mjs`、`README.md` 和 `SHA256SUMS.txt`。启动命令见包内 README。开发端使用已预热的 SoftEnv 缓存，按本页的环境变量设置执行。
+
+```powershell
+pnpm.cmd install --offline --frozen-lockfile
+pnpm.cmd build
+./scripts/package-release.ps1 -OutputDirectory 'C:/Code/SoftEnv/releases'
+```
+
+打包脚本从现有构建复制入口与全部资源，写入版本说明和十项 SHA-256 校验值。输出目录已有同名包时停止。复建时使用新目录，逐文件核对内容。ZIP 容器时间戳可能随构建变化。
+
+在新的含空格目录中解压，按包内说明核验校验清单。用源码项目中的 Playwright 验证实际解压目录。以下路径为示例，`GIS_RELEASE_DIR` 指向解压后的 GIS Lab 根目录。
+
+```powershell
+$env:GIS_RELEASE_DIR = 'C:/Code/SoftEnv/temp/gis-lab/独立运行/GIS Lab'
+pnpm.cmd test:e2e tests/e2e/offline-release.spec.ts --workers=2 --output "$gisTemp/p11-t03-package"
+Remove-Item Env:GIS_RELEASE_DIR
+```
+
+设定此变量后，测试服务直接从解压目录启动。默认测试仍从工作区构建并监听 127.0.0.1:4174。发行验证记录见 [P11-T03 验收](10-TEST_PLAN.md#p11-t03-windows-兼容和离线发行包)。
+

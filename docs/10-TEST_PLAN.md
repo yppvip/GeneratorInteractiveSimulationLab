@@ -730,6 +730,25 @@ TC-D01、TC-D02 通过。PID 末频偏差约 1.1e−6 Hz，短水柱调差静差
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 423/423、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 146/146 通过。Chrome 和 Edge 各 73 项。
 
+## P11-T03 Windows 兼容和离线发行包
+
+2026-12-29，Windows x64 25H2，Node 24.16.0、pnpm 12.15.0、Vite 8.4.4、Vitest 4.1.7、Playwright 1.66.0。基线提交 5b97692，运行包 0.1.0，模型版本 1，默认步长 2 ms。构建入口 `index-u8jsHkIT.js`，Worker `simulation.worker-Dss1YN2K.js`。
+
+**TC-REL**　在 SoftEnv 的 `P11 T03 离线验收/Clean Source` 复制项目源码、测试、脚本和构建配置，初始目录无依赖和构建产物。执行 `pnpm.cmd install --offline --frozen-lockfile`，复用 151 个缓存包，下载 0。执行 `pnpm.cmd build`，锁文件与工作区 SHA-256 相同，值为 `0f1191b90084306c9c6ed0d06ba8280f6bab6c4d447ada5963b3fb476d0eb7ff`。8 个静态文件逐项匹配。
+
+`scripts/package-release.ps1` 生成 `C:/Code/SoftEnv/releases/GIS-Lab-0.1.0-windows-x64.zip`，316255 字节。SHA-256 为 `a94a7c0ad52bea1bf76e8c5d613133898dda289e6b400ab3b395112e71496bce`。解压到中文和空格路径后，10 项清单全部匹配，另含清单自身。独立回环服务通过入口资源自检、文件类型、路径和端口冲突检查。
+
+**TC-OFF**　设置 `GIS_RELEASE_DIR` 指向解压后的 GIS Lab，执行 `pnpm.cmd test:e2e tests/e2e/offline-release.spec.ts --workers=2`。新浏览器上下文禁用 Service Worker，拦截并拒绝回环服务 origin 以外的请求。此项隔离针对页面请求，系统网络配置保持原状。
+
+| 渠道 | 冷启动 | 静态资源 | 外部请求尝试 | 页面错误 | 导出 |
+| --- | --- | ---: | ---: | ---: | --- |
+| Chrome 159.0.8154.113 | 通过 | 7/7 | 0 | 0 | CSV、JSON |
+| Edge 159.0.4402.78 | 通过 | 7/7 | 0 | 0 | CSV、JSON |
+
+首页、两个水轮实验、同步空载、恒速带载、孤网、并网及六个动态预设、异步机和双机对比均完成单步。趋势与能力图按需加载，动态并网记录导出核对 schemaVersion 1、末帧 tick 1 和有功单位 MW。风电入口显示预留状态，离开双机实验后 Worker 数为零。详细命令见 [环境方案](11-ENVIRONMENT_SETUP.md#p11-t03-windows-离线发行)。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 423/423、`pnpm.cmd build` 和 `pnpm.cmd test:e2e --workers=2` 148/148 通过。Chrome 和 Edge 各 74 项。K12 原生隐藏复验按用户安排延期。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
