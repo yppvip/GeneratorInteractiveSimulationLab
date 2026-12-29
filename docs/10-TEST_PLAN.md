@@ -761,6 +761,23 @@ TC-D01、TC-D02 通过。PID 末频偏差约 1.1e−6 Hz，短水柱调差静差
 
 核对源码与交付目录的本地 Markdown 链接和标题锚点。运行包与交付清单逐文件核验。K12 原生隐藏延期，外网隔离仅验证浏览器请求。
 
+## K12 原生隐藏复验
+
+2026-12-29，基线 a9b1c3d，Windows x64 交互式桌面，Chrome 159.0.8154.113、Edge 159.0.4402.78。使用已校验的 0.1.0 离线包，入口 index-u8jsHkIT.js、Worker simulation.worker-Dss1YN2K.js。水力计算默认工况，1×、2 ms，时间按 t = tick × 0.002 s 核验。
+
+独立临时浏览器配置，普通有窗口进程，启用渲染器无障碍支持。临时回环服务使用原包静态资源，入口额外加载只读观测脚本，记录 visibilitychange、按钮点击及工具栏状态。未覆盖 document.hidden 或派发模拟事件。通过 Windows UI Automation 操作播放按钮，以 Ctrl+T 打开新标签、Ctrl+Shift+Tab 返回。最小化和恢复通过系统窗口操作执行，IsIconic 确认状态变化。隐藏约 750 ms，恢复后观察约 550 ms，再手动播放。
+
+| 浏览器 | 操作 | 暂停 tick | 暂停时间 s | 恢复可见后暂停采样数 | 手动播放后观测时间 s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Chrome | 切换标签 | 114 | 0.228 | 6 | 0.278 |
+| Chrome | 最小化 | 174 | 0.348 | 5 | 0.464 |
+| Edge | 切换标签 | 57 | 0.114 | 6 | 0.164 |
+| Edge | 最小化 | 109 | 0.218 | 6 | 0.378 |
+
+四组均收到 isTrusted=true 的 hidden → visible 事件，显示「窗口隐藏，仿真已暂停。」。恢复可见后各次采样时间一致，手动续播后时间增加。原生路径通过，P11-T02 的自动化窗口差异保留为历史记录。
+
+复跑 `pnpm.cmd exec vitest run tests/unit/clock.test.ts tests/integration/sim-bridge.test.ts tests/integration/compare-session.test.ts`，58/58 通过。`pnpm.cmd test:e2e tests/e2e/sim-demo.spec.ts tests/e2e/compare.spec.ts --workers=2` 12/12 通过。lint、类型检查、生产构建通过。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
