@@ -27,14 +27,19 @@ function trajectory(simulationStep: 1 | 2) {
 test('TC-M01 小开度阶跃的反调、解析轨迹和半步长核对', () => {
   const normal = trajectory(2);
   const half = trajectory(1);
+  let maxFlowError = 0;
+  let maxPowerDifference = 0;
   for (const [index, data] of normal.entries()) {
     const q = 0.71 * Math.tanh(Math.atanh(0.7 / 0.71) + (index + 1) / (1.5 * 0.71));
+    maxFlowError = Math.max(maxFlowError, Math.abs(data.waterFlowPu! - q));
+    maxPowerDifference = Math.max(maxPowerDifference, Math.abs(data.hydraulicPower! - half[index].hydraulicPower!));
     expect(data.waterFlowPu).toBeCloseTo(q, 10);
     expect(data.waterFlowPu).toBeCloseTo(half[index].waterFlowPu!, 10);
     expect(data.hydraulicPower).toBeCloseTo(half[index].hydraulicPower!, 9);
   }
   expect(normal[0].hydraulicPower).toBeCloseTo(7.784918798376207, 9);
   expect(normal.at(-1)?.hydraulicPower).toBeCloseTo(7.8357375, 9);
+  console.log({ maxFlowError, maxPowerDifference });
 });
 
 test('非额定水头平衡以及开度、水头下限和越界拒绝', () => {

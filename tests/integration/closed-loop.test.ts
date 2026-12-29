@@ -26,10 +26,27 @@ function trajectory(inputs: ModelInputs, step: Step, action: Disturbance) {
   let peakFieldA = 0;
   let peakAngle = 0;
   let maximumResidual = 0;
+  let netWorkMJ = 0;
+  let maxEnergyErrorMJ = 0;
+  const netMW = (frame: ModelFrame) => {
+    const { data, point } = frame;
+    const speed = data.rotorSpeedPu!;
+    const damping = point.context.inputs.damping! * point.context.inputs.basePower! * speed * (speed - 1);
+    return data.mechanicalPower! - data.electromagneticPower! - damping;
+  };
+  let previous = initial;
   for (let tick = 0; tick < 30000 / step; tick++) {
     const result = engine.singleStep();
     if (!result.accepted) throw Error(result.reason);
-    const { data, point } = result.commits[0].frame;
+    const { frame, commands } = result.commits[0];
+    const { data, point } = frame;
+    // The discontinuity belongs to the new interval, so integrate from the event's post-frame.
+    const change = commands[0];
+    if (change?.status === 'applied') previous = change.after;
+    netWorkMJ += (netMW(previous) + netMW(frame)) * step / 2000;
+    const deltaEnergy = data.kineticEnergy! - initial.data.kineticEnergy!;
+    maxEnergyErrorMJ = Math.max(maxEnergyErrorMJ, Math.abs(netWorkMJ - deltaEnergy));
+    previous = frame;
     minimumHz = Math.min(minimumHz, data.machineFrequency!);
     peakGate = Math.max(peakGate, data.gateOpening!);
     peakFieldA = Math.max(peakFieldA, data.fieldCurrent!);
@@ -46,12 +63,29 @@ function trajectory(inputs: ModelInputs, step: Step, action: Disturbance) {
   expect(change.outcome.appliedTick).toBe(1000 / step);
   expect(change.outcome.after.point.state).toEqual(change.outcome.before.point.state);
   expect(maximumResidual).toBeLessThan(1e-8);
+  expect(maxEnergyErrorMJ / initial.point.context.inputs.basePower!).toBeLessThan(0.002);
   expect(samples).toHaveLength(301);
   return {
     initial, last, samples, change: change.outcome, minimumHz, peakGate, peakFieldA, peakAngle,
+    maximumResidual, netWorkMJ, maxEnergyErrorMJ,
     finalHz: last.data.machineFrequency!, tailRange: Math.max(...tail) - Math.min(...tail),
     limitEvents: engine.history.events.rows.filter(row => row.kind === 'continuous'),
   };
+}
+
+function auditPair(name: string, normal: ReturnType<typeof trajectory>, half: ReturnType<typeof trajectory>) {
+  const maxHz = Math.max(...normal.samples.map((row, i) =>
+    Math.abs(row.data.machineFrequency! - half.samples[i].data.machineFrequency!)));
+  const deltaWorkMJ = Math.abs(normal.netWorkMJ - half.netWorkMJ);
+  expect(maxHz).toBeLessThan(0.01);
+  compareKpi(normal.netWorkMJ / 10, half.netWorkMJ / 10, 0.002);
+  console.log(name, JSON.stringify({
+    minimumHz: normal.minimumHz, finalHz: normal.finalHz, tailRange: normal.tailRange,
+    maxHz, deltaWorkMJ, deltaGate: Math.abs(normal.peakGate - half.peakGate),
+    deltaFieldA: Math.abs(normal.peakFieldA - half.peakFieldA), deltaAngle: Math.abs(normal.peakAngle - half.peakAngle),
+    maximumResidual: Math.max(normal.maximumResidual, half.maximumResidual),
+    maxEnergyErrorMJ: Math.max(normal.maxEnergyErrorMJ, half.maxEnergyErrorMJ),
+  }));
 }
 
 function compareKpi(actual: number, reference: number, floor: number) {
@@ -87,9 +121,7 @@ test.each(['manual', 'pid', 'droop'] as const)('TC-D01 %s 负荷阶跃，30 s �
   for (const key of ['minimumHz', 'finalHz'] as const) compareKpi(normal[key], half[key], 0.01);
   compareKpi(normal.peakGate, half.peakGate, 0.002);
   compareKpi(normal.peakFieldA / 100, half.peakFieldA / 100, 0.002);
-  for (const [index, sample] of normal.samples.entries()) {
-    expect(Math.abs(sample.data.machineFrequency! - half.samples[index].data.machineFrequency!)).toBeLessThan(0.01);
-  }
+  auditPair(mode, normal, half);
   if (mode !== 'manual') {
     expect(normal.peakGate).toBeGreaterThan(steady.gateOpening);
     expect(normal.peakFieldA).toBeGreaterThan(100);
@@ -101,6 +133,7 @@ test.each(['manual', 'pid', 'droop'] as const)('TC-D01 %s 负荷阶跃，30 s �
 
 test('长水柱高增益调差对照保留持续振荡，限位交叉有记录', () => {
   const response = trajectory(dynamicPresets.oscillating, 2, 'loadStep');
+  console.log('oscillating', response.tailRange, response.limitEvents.length, response.maxEnergyErrorMJ);
   expect(response.tailRange).toBeGreaterThan(1);
   expect(response.peakGate).toBeLessThanOrEqual(1);
   expect(response.samples.every(row => row.data.gateOpening! >= 0.05)).toBe(true);
@@ -110,6 +143,7 @@ test('长水柱高增益调差对照保留持续振荡，限位交叉有记录',
 test('TC-D02 并网小转矩阶跃，功角振荡及回到母线频率', () => {
   const normal = trajectory(dynamicPresets.grid, 2, 'gridTorqueStep');
   const half = trajectory(dynamicPresets.grid, 1, 'gridTorqueStep');
+  auditPair('grid', normal, half);
   expect(normal.initial.point.algebraic.powerAngle).toBeCloseTo(gridStep.initialAngle, 10);
   expect(normal.change.after.point.derivatives[1]).toBeGreaterThan(0);
   expect(normal.peakAngle).toBeCloseTo(gridStep.peakAngle, 6);
@@ -156,6 +190,7 @@ test('TC-D02 过载失步与无阻尼甩负荷超速，两档均回滚越限候�
   });
   expect(Math.abs(results[0].overload - results[1].overload)).toBeLessThanOrEqual(0.002);
   expect(Math.abs(results[0].release - results[1].release)).toBeLessThanOrEqual(0.002);
+  console.log('TC-D02 保护时刻', results);
 }, trajectoryTimeoutMs);
 
 test('切换控制器保持物理状态，拒绝不可行拓扑和偏置，复位恢复初值', () => {

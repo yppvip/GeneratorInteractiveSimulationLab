@@ -48,6 +48,7 @@ describe('经典 RK4 与代数子阶段', () => {
     });
     expect(errors[0]).toBeLessThan(3e-6);
     expect(errors[2]).toBeLessThan(1e-8);
+    console.log('TC-E03', errors, errors[0] / errors[1], errors[1] / errors[2]);
     for (let index = 1; index < errors.length; index++) {
       expect(errors[index - 1] / errors[index]).toBeGreaterThanOrEqual(12);
       expect(errors[index - 1] / errors[index]).toBeLessThanOrEqual(20);
@@ -194,6 +195,7 @@ describe('连续事件二分与定步切分', () => {
     expect(result.events).toHaveLength(1);
     const event = result.events[0];
     expect(event.id).toBe('upper-limit');
+    console.log('TC-E03 定位误差 s', event.time - (startTime + threshold));
     expect(event.time - (startTime + threshold)).toBeGreaterThanOrEqual(0);
     expect(event.time - (startTime + threshold)).toBeLessThanOrEqual(EVENT_TIME_TOLERANCE_SECONDS);
     expect(event.bracketSeconds).toBeLessThanOrEqual(EVENT_TIME_TOLERANCE_SECONDS);
