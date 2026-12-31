@@ -23,6 +23,51 @@ async function edit(page: Page, name: string, value: string) {
   await input.press('Enter');
 }
 
+test('TC-EX01 无刷励磁结构与手动给定、AVR 反馈、限幅及复位同帧', async ({ page }) => {
+  await openLab(page);
+  const diagram = page.locator('.excitation-diagram');
+  const reading = (name: string) => diagram.locator(`[data-reading="${name}"]`);
+  await diagram.locator('summary').click();
+  await expect(diagram.getByRole('figure', { name: '无刷励磁供电路径' })).toBeVisible();
+  await expect(diagram).toHaveAttribute('data-tick', '0');
+  await expect(reading('measured')).toHaveCount(0);
+  await expect(reading('flux')).toHaveText('0.172354 Wb');
+  await expect(reading('emf')).toHaveText('1.000000 pu');
+  await expect(reading('terminal')).toHaveText('4999.9 V');
+  await edit(page, '手动励磁电流', '120');
+  await expect(reading('command')).toHaveText('120.000 A');
+  await expect(reading('current')).toHaveText('100.000 A');
+  await button(page, '单步').click();
+  await expect(diagram).toHaveAttribute('data-tick', '1');
+  await expect(reading('current')).toHaveText('100.199 A');
+  await expect(reading('flux')).toHaveText('0.172696 Wb');
+  await expect(reading('emf')).toHaveText('1.001986 pu');
+  await expect(reading('terminal')).toHaveText(await metric(page, '机端线电压').innerText() + ' V');
+
+  await page.getByRole('combobox', { name: '励磁模式' }).selectOption('auto');
+  await expect(reading('measured')).toBeVisible();
+  await expect(reading('reference')).toHaveText('0.793637 pu');
+  await expect(reading('measured')).toHaveText('0.793652 pu');
+  await expect(reading('error')).toHaveText('-0.000016 pu');
+  await expect(reading('command')).toHaveText('100.199 A');
+  await edit(page, 'AVR 参考电压', '1.2');
+  await expect(reading('reference')).toHaveText('1.200000 pu');
+  await expect(reading('error')).toHaveText('0.406348 pu');
+  await expect(reading('command')).toHaveText('200.000 A');
+  await expect(diagram).toContainText('主转子电流指令 · 上限');
+  await button(page, '单步').click();
+  await expect(diagram).toHaveAttribute('data-tick', '2');
+  await expect(reading('current')).toHaveText(await metric(page, '场电流').innerText() + ' A');
+  await expect(reading('measured')).toHaveText(/0\.\d{6} pu/);
+  expect(Number((await reading('measured').innerText()).split(' ')[0])).toBeGreaterThan(0.793652);
+  await button(page, '复位').click();
+  await expect(diagram).toHaveAttribute('data-tick', '0');
+  await expect(reading('measured')).toHaveCount(0);
+  await expect(reading('command')).toHaveText('100.000 A');
+  await expect(reading('current')).toHaveText('100.000 A');
+  await expect(reading('flux')).toHaveText('0.172354 Wb');
+});
+
 test('TC-M11/M12 模式切换、无扰接入、限幅提示及复位', async ({ page }) => {
   await openLab(page);
   const governor = page.getByRole('combobox', { name: '调速模式' });
@@ -117,6 +162,7 @@ test('TC-D02 无阻尼甩负荷后超速，保留最后有效帧并允许复位'
   const lastTick = String(Math.floor((trips.overspeedSeconds - 1) / 0.002));
   await expect(page.getByRole('region', { name: '最后有效读数' })).toHaveAttribute('data-tick', lastTick);
   await expect(page.getByRole('region', { name: '水力与电气量' })).toHaveAttribute('data-tick', lastTick);
+  await expect(page.locator('.excitation-diagram')).toHaveAttribute('data-tick', lastTick);
   await expect(metric(page, '基波频率')).toHaveText('64.996');
   await expect(button(page, '单步')).toBeDisabled();
   await expect(button(page, '复位')).toBeEnabled();
@@ -149,11 +195,15 @@ test('TC-D02 并网转矩阶跃、过载失步及切换工况清除诊断', asyn
 test('TC-UI02 减弱动画、窄屏与键盘控制，切回空载后重新进入动态工况', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openLab(page);
+  const diagram = page.locator('.excitation-diagram');
+  await diagram.locator('summary').press('Enter');
+  await expect(diagram.getByRole('figure')).toBeVisible();
   for (const width of [1280, 768, 360]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await expect(page.getByRole('meter', { name: '实际导叶开度' })).toBeVisible();
     await expect(page.getByRole('meter', { name: '实际场电流' })).toBeVisible();
+    expect(await diagram.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   }
   await button(page, '单步').focus();
   await page.keyboard.press('Enter');

@@ -1,0 +1,152 @@
+.excitation-diagram {
+  margin-top: 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.excitation-diagram summary {
+  color: #00695f;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.brushless-supply {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "title title title"
+    "poles . output"
+    "armature bridge field"
+    "shaft shaft shaft";
+  gap: 28px;
+  margin: 18px 0;
+  text-align: center;
+}
+.brushless-supply figcaption {
+  grid-area: title;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: -16px;
+}
+.brushless-supply div {
+  position: relative;
+  padding: 10px;
+  border: 1px solid #bfd2dc;
+  border-radius: 8px;
+  background: #f1f6f9;
+}
+.brushless-symbol {
+  display: block;
+  width: 100px;
+  margin: 0 auto 6px;
+  color: #416578;
+}
+.brushless-armature .brushless-symbol,
+.brushless-bridge .brushless-symbol,
+.brushless-field .brushless-symbol { color: #a35a18; }
+.brushless-poles { grid-area: poles; }
+.brushless-output { grid-area: output; }
+.brushless-armature { grid-area: armature; }
+.brushless-bridge { grid-area: bridge; }
+.brushless-field { grid-area: field; }
+.brushless-supply .brushless-armature,
+.brushless-supply .brushless-bridge,
+.brushless-supply .brushless-field {
+  background: #fff6e9;
+  border-color: #e3bb83;
+  color: #864a10;
+}
+.brushless-supply div::after,
+.excitation-signals li:not(:last-child)::after {
+  position: absolute;
+  color: #935315;
+  font: bold 20px/28px system-ui, sans-serif;
+  content: "→";
+  left: 100%;
+  width: 28px;
+  top: calc(50% - 14px);
+}
+.brushless-supply .brushless-poles::after,
+.brushless-supply .brushless-field::after {
+  content: "↓";
+  top: 100%;
+  left: calc(50% - 14px);
+}
+.brushless-supply .brushless-field::after {
+  content: "↑";
+  top: -29px;
+}
+.brushless-supply .brushless-output::after { content: none; }
+.brushless-shaft {
+  grid-area: shaft;
+  position: relative;
+  margin-top: -18px;
+  padding-top: 6px;
+  border-top: 5px solid #647f8f;
+}
+.brushless-armature::before,
+.brushless-bridge::before,
+.brushless-field::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 2px);
+  bottom: -11px;
+  width: 4px;
+  height: 10px;
+  background: #647f8f;
+}
+.excitation-signals {
+  padding: 16px 0 0;
+  border-top: 1px solid #dee7eb;
+}
+.excitation-signals h3 { margin-bottom: 4px; }
+.excitation-signals ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.excitation-signals li {
+  position: relative;
+  padding: 8px 4px;
+  background: #eaf6f4;
+  border-radius: 8px;
+}
+.excitation-signals li:not(:last-child)::after { color: #00756e; }
+.excitation-signals sub { line-height: 0; }
+.excitation-signals span {
+  display: block;
+  font: 600 16px/1.65 system-ui, sans-serif;
+  color: #00695f;
+}
+.excitation-feedback {
+  border: 1px dashed #40827c;
+  padding: 8px 12px;
+  color: #005f59;
+  border-radius: 8px;
+}
+.excitation-note { margin-top: 12px; }
+@media (max-width: 960px) {
+  .excitation-signals ol { grid-template-columns: minmax(0, 1fr); }
+  .excitation-signals li:not(:last-child)::after {
+    content: "↓";
+    top: 100%;
+    left: calc(50% - 14px);
+  }
+}
+@media (max-width: 700px) {
+  .excitation-diagram { padding: 12px; }
+  .brushless-supply {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "poles" "armature" "bridge" "field" "output" "shaft";
+  }
+  .brushless-supply div:not(.brushless-output)::after {
+    content: "↓";
+    top: 100%;
+    left: calc(50% - 14px);
+  }
+  .brushless-supply div::before { display: none; }
+}

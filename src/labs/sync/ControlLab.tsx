@@ -12,6 +12,7 @@ import { ParameterField } from '../../ui/ParameterField';
 import { TrendPanel } from '../../ui/charts/TrendPanel';
 import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
 import { disturbancePatches } from './disturbances';
+import { ExcitationDiagram, fieldCommandAmps } from './ExcitationDiagram';
 import './control.css';
 
 type Preset = keyof typeof presets;
@@ -99,7 +100,7 @@ function ControlReadings({ frame, faulted }: { frame: ModelFrame; faulted: boole
         <div className="control-gauge">
           <Metric label="场电流" value={data.fieldCurrent!} unit="A" />
           <meter min="0" max="200" value={data.fieldCurrent} aria-label="实际场电流" />
-          <p>指令 {(Number(a.fieldCommandPu) * parameterSchema.fieldCurrentBase.defaultValue).toFixed(3)} A</p>
+          <p>指令 {fieldCommandAmps(frame).toFixed(3)} A</p>
           {inputs.avrMode === 'auto' && <p>滤波电压 {data.voltageMeasured!.toFixed(6)} pu</p>}
           {fieldLimit !== 0 && <p className="control-limit" role="status">{fieldLimit > 0 ? '励磁上限 200 A' : '励磁下限 0 A'}</p>}
         </div>
@@ -158,6 +159,7 @@ function DynamicWorkbench({ preset }: { preset: Preset }) {
           <ControlSettings frame={frame} disabled={disabled} schedule={schedule} />
           <ControlReadings frame={frame} faulted={status === 'faulted'} />
         </div>
+        <ExcitationDiagram frame={frame} faulted={status === 'faulted'} />
         <div className="machine-views" key={runKey + '-views'}>
           <SectionView frame={frame} />
           <EnergyFlow frame={frame} />

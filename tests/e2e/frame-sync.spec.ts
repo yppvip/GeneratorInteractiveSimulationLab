@@ -64,6 +64,7 @@ test('TC-UI01 窄屏键盘输入错误关联单位与可读说明，撤销后可
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto('/#/induction');
   const speed = page.getByRole('spinbutton', { name: '异步机转速给定' });
+  await expect(speed).toBeEnabled();
   await speed.focus();
   await page.keyboard.press('Control+a');
   await page.keyboard.type('1651');

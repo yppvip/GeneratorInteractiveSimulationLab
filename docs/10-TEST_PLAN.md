@@ -778,6 +778,22 @@ TC-D01、TC-D02 通过。PID 末频偏差约 1.1e−6 Hz，短水柱调差静差
 
 复跑 `pnpm.cmd exec vitest run tests/unit/clock.test.ts tests/integration/sim-bridge.test.ts tests/integration/compare-session.test.ts`，58/58 通过。`pnpm.cmd test:e2e tests/e2e/sim-demo.spec.ts tests/e2e/compare.spec.ts --workers=2` 12/12 通过。lint、类型检查、生产构建通过。
 
+## EX-01 无刷励磁结构与 AVR 联动
+
+2026-12-31，Windows x64，基线 `99580cd`，sync-dynamic v1，默认孤网手动工况，2 ms 步长。TC-EX01 见[浏览器用例](../tests/e2e/control-lab.spec.ts)。生产入口 `index-DKovYF8l.js`，Worker `simulation.worker-Dss1YN2K.js`。
+
+| 操作 | 独立复算及页面读数 |
+| --- | --- |
+| 初始带载 | 电阻 1.6 pu、定子电阻 0.02 pu、电抗 1.2 pu。机端电压幅值为 1.6 / √(1.62² + 1.2²) ≈ 0.793636734 pu，线电压约 4999.9 V。内部电势 1 pu |
+| 暂停给定 120 A，单步一次 | 以 Te = 0.20 s 计算 120 − 20 exp(−0.002 / Te) = 100.199003 A。代入 M06 饱和曲线得到每极磁通 0.172696 Wb，内部电势幅值 1.001986 pu。图与仪表同 tick |
+| 切换自动模式 | 以 Ta = 0.10 s 对端电压做一阶滤波，独立细分积分得到 0.793652428 pu。参考保持初值，偏差 −0.000016 pu。无扰偏置保持指令 100.199 A |
+| 参考调到 1.2 pu，单步后复位 | 偏差 0.406348 pu，指令限幅为 200 A。下一步实际电流和滤波电压继续变化。复位回到 tick 0、手动 100 A，反馈隐藏 |
+| 补充检查 | TC-D02 核对故障时最后有效 tick。TC-UI02 验证键盘展开、减弱动画及 1280、768、360 px 无横向溢出 |
+
+首次全量回归中，TC-EX01 对无扰切换的偏差预期有误，按独立复算修正。Edge 的 TC-UI01 追踪显示异步机转速框在首帧前仍禁用，补充启用检查后再聚焦，保留原键盘操作和断言。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd test` 423/423、`pnpm.cmd build` 通过。重新执行 `pnpm.cmd test:e2e --workers=2` 150/150 通过。Chrome 159.0.8154.113 和 Edge 159.0.4402.78 各 75 项。TC-OFF 两端各加载 7 个本地资源，外部请求和页面错误均为 0。
+
 ## 误差、基准与自动化
 
 设允许误差为 `max(absTol, relTol×|ref|)`。单位换算和基本代数用 `1e−9 pu / 1e−6`；表中独立参考点按已给小数位使用 `5e−6 pu` 或注明 SI 容限。电气功率账本与 KVL/KCL 残差禁止通过 UI 舍入值求得。动态测试对同一个输入事件轴分别用 2 ms、1 ms 运行，比较指定观测窗口的峰值、稳态、积分及越限时刻。数值基准与系统写同一公式只用于回归检查，解析解/独立 Python 脚本或手算另存固定 fixture。
