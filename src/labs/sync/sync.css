@@ -1,4 +1,27 @@
 .magnetic-scene { width: 100%; max-width: 440px; }
+.lab-visual .sync-modes { justify-content: center; }
+.lab-visual .sync-modes button { font-size: 14px; padding: 6px 10px; }
+.winding-diagram {
+  width: 100%;
+  max-width: 440px;
+  margin: 16px 0 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.winding-diagram figcaption { font-weight: 600; }
+.winding-diagram svg { display: block; width: 100%; margin: 14px 0 0; }
+.winding-diagram svg text { text-anchor: middle; font-size: 18px; font-weight: 600; }
+.winding-diagram .winding-angle { color: #264453; }
+.winding-voltages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0;
+  font-size: 15px;
+}
+@media (max-width: 480px) {
+  .winding-diagram svg text { font-size: 21px; }
+  .winding-voltages { font-size: 13px; }
+}
 .sync-modes { display: flex; flex-wrap: wrap; gap: 8px; }
 .sync-scope { display: block; width: 100%; max-width: 260px; margin: auto; }
 .sync-scope text { font-size: 12px; fill: #506676; }

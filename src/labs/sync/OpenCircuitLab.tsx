@@ -8,12 +8,14 @@ import { CapabilityPanel } from '../../ui/charts/CapabilityPanel';
 import { Metric } from '../../ui/Metric';
 import { ParameterField } from '../../ui/ParameterField';
 import { MagneticScene } from './MagneticScene';
+import { WindingDiagram } from './WindingDiagram';
 import './sync.css';
 
 const { polePairs, baseFrequency, fieldCurrentCommand, shaftSpeedCommand } = parameterSchema;
 
 export function OpenCircuitLab() {
   const [scene, setScene] = useState(openCircuit);
+  const [unfolded, setUnfolded] = useState(false);
   const simulation = useSimulation(scene, true);
   const { frame, bridge, status, lastEvent, runKey } = simulation;
   const inputs = frame?.point.context.inputs;
@@ -47,8 +49,14 @@ export function OpenCircuitLab() {
           </p>}
         </section>
         <section className="lab-visual" aria-label="磁极与定子绕组">
-          {frame && <MagneticScene frame={frame} />}
-          <p>绕组按电气相位示意，曲线从当前相位展开一周。</p>
+          <div className="sync-modes" role="group" aria-label="磁场视图">
+            <button aria-pressed={!unfolded} onClick={() => setUnfolded(false)}>磁极横截面</button>
+            <button aria-pressed={unfolded} onClick={() => setUnfolded(true)}>定子绕组展开</button>
+          </div>
+          {frame && (unfolded ? <WindingDiagram frame={frame} /> : <>
+            <MagneticScene frame={frame} />
+            <p>三相标记表示电气相位。切换到展开图可查看相带位置。</p>
+          </>)}
         </section>
         <section className="control-panel lab-readings" aria-labelledby="sync-readings" data-tick={frame?.tick}>
           <h2 id="sync-readings">空载读数</h2>

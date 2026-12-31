@@ -3,8 +3,8 @@ import { radiansToDegrees, wrapAngle } from '../../sim/math/perUnit';
 import { instantaneousABC } from '../../sim/math/threePhase';
 import { complex } from '../../sim/math/complex';
 
-const phaseColors = ['#b44d20', '#087b73', '#415fb3'];
-const phaseLabels = ['A', 'B', 'C'];
+export const phaseColors = ['#b44d20', '#087b73', '#415fb3'];
+export const phaseLabels = ['A', 'B', 'C'];
 
 export function MagneticLayers({ frame }: { frame: ModelFrame }) {
   const { data, point } = frame;
